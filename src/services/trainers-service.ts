@@ -1,6 +1,15 @@
 import axios, { isAxiosError } from "axios"
 
-import type { TrainerListParams, TrainerPage } from "@/types/trainer"
+import type {
+  CreateInstructorInvitationInput,
+  InstructorInvitationRequestResult,
+  InstructorPhotoResult,
+  InstructorPhotoUploadAuthorization,
+  TrainerDetails,
+  TrainerListParams,
+  TrainerPage,
+  UpdateInstructorInput,
+} from "@/types/trainer"
 
 interface ApiProblemDetails {
   detail?: string
@@ -40,4 +49,95 @@ export async function listTrainers(
 
     throw error
   }
+}
+
+export async function getTrainerDetails(
+  tenantUserId: string,
+  signal?: AbortSignal,
+) {
+  const response = await axios.get<TrainerDetails>(
+    `/api/trainers/${tenantUserId}`,
+    { signal },
+  )
+  return response.data
+}
+
+export async function getTrainerPhoto(
+  tenantUserId: string,
+  signal?: AbortSignal,
+) {
+  const response = await axios.get<InstructorPhotoResult>(
+    `/api/trainers/${tenantUserId}/photo`,
+    { signal },
+  )
+  return response.data
+}
+
+export async function createInstructorInvitation(
+  input: CreateInstructorInvitationInput,
+) {
+  const response = await axios.post<InstructorInvitationRequestResult>(
+    "/api/trainers",
+    input,
+  )
+  return response.data
+}
+
+export async function updateTrainer(
+  tenantUserId: string,
+  input: UpdateInstructorInput,
+) {
+  await axios.patch(`/api/trainers/${tenantUserId}`, input)
+}
+
+export async function setTrainerStatus(
+  tenantUserId: string,
+  status: "active" | "inactive",
+) {
+  await axios.patch(`/api/trainers/${tenantUserId}/status`, { status })
+}
+
+export async function resendInstructorInvitation(tenantUserId: string) {
+  const response = await axios.post<InstructorInvitationRequestResult>(
+    `/api/trainers/${tenantUserId}/invitation/resend`,
+  )
+  return response.data
+}
+
+export async function uploadTrainerPhoto(tenantUserId: string, file: File) {
+  const authorization = await axios.post<InstructorPhotoUploadAuthorization>(
+    `/api/trainers/${tenantUserId}/photo/uploads`,
+    { byteSize: file.size, contentType: file.type },
+  )
+
+  const uploadUrl = new URL(authorization.data.uploadUrl)
+  const loopbackHosts = new Set(["127.0.0.1", "::1", "localhost"])
+  const storageUsesLoopback = loopbackHosts.has(uploadUrl.hostname)
+  const pageUsesLoopback = loopbackHosts.has(window.location.hostname)
+  const requiresServerFallback =
+    (window.location.protocol === "https:" && uploadUrl.protocol === "http:") ||
+    (storageUsesLoopback && !pageUsesLoopback)
+
+  try {
+    if (requiresServerFallback) throw new Error("Mixed-content upload")
+
+    await axios.put(authorization.data.uploadUrl, file, {
+      headers: authorization.data.headers,
+      maxBodyLength: 5 * 1024 * 1024,
+      withCredentials: false,
+    })
+  } catch {
+    const formData = new FormData()
+    formData.append("photo", file)
+    const fallback = await axios.post<InstructorPhotoResult>(
+      `/api/trainers/${tenantUserId}/photo/upload-fallback`,
+      formData,
+    )
+    return fallback.data
+  }
+
+  const confirmation = await axios.post<InstructorPhotoResult>(
+    `/api/trainers/${tenantUserId}/photo/uploads/${authorization.data.assetId}/confirm`,
+  )
+  return confirmation.data
 }
