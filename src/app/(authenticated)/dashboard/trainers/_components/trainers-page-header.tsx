@@ -4,14 +4,14 @@ import { AuthenticatedCommonTitle } from "@/components/layout/authenticated-comm
 import { Button } from "@/components/ui/button"
 
 interface TrainersPageHeaderProps {
+  canManage: boolean
   onExport: () => void
-  onNewTrainer: () => void
   onSchedule: () => void
 }
 
 export function TrainersPageHeader({
+  canManage,
   onExport,
-  onNewTrainer,
   onSchedule,
 }: TrainersPageHeaderProps) {
   return (
@@ -45,14 +45,13 @@ export function TrainersPageHeader({
           <Download aria-hidden="true" />
           Exportar
         </Button>
-        <Button
-          type="button"
-          onClick={onNewTrainer}
+        {canManage && <Button
+          href="/dashboard/trainers/new"
           className="h-10 bg-primary-container px-5 font-bold text-black shadow-[0_4px_14px_rgba(250,204,21,0.2)] hover:bg-primary-container/90"
         >
           <UserPlus aria-hidden="true" />
           Novo Professor
-        </Button>
+        </Button>}
       </div>
     </div>
   )

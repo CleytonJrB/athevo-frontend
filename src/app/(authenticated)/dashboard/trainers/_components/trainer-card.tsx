@@ -1,6 +1,5 @@
-import { ArrowRight, Edit3, Mail, MoreVertical, UserRoundCog } from "lucide-react"
+import { ArrowRight, Camera, Edit3, Mail, MailPlus, MoreVertical, UserRoundCheck, UserRoundX } from "lucide-react"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -9,13 +8,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
+import { formatTrainerSpecialties } from "@/lib/trainer-options"
 import { cn } from "@/lib/utils"
 import type { Trainer } from "@/types/trainer"
 
+import { TrainerAvatar } from "./trainer-avatar"
+
 interface TrainerCardProps {
+  canManage: boolean
   trainer: Trainer
   onEdit: (trainer: Trainer) => void
-  onManageSchedule: (trainer: Trainer) => void
+  onResendInvitation: (trainer: Trainer) => void
+  onToggleStatus: (trainer: Trainer) => void
+  onUploadPhoto: (trainer: Trainer) => void
   onView: (trainer: Trainer) => void
 }
 
@@ -25,43 +30,43 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   year: "numeric",
 })
 
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase()
-}
-
 export function TrainerCard({
+  canManage,
   trainer,
   onEdit,
-  onManageSchedule,
+  onResendInvitation,
+  onToggleStatus,
+  onUploadPhoto,
   onView,
 }: TrainerCardProps) {
+  const pendingInvitation = trainer.status === "pending-invitation"
+  const specialties = formatTrainerSpecialties(trainer.specialty)
+
   return (
     <article className="group flex h-full flex-col justify-between rounded-xl border border-surface-container-high bg-surface p-4 transition-colors hover:border-outline-variant">
       <div className="mb-3">
         <div className="mb-3 flex min-h-10 items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <Avatar size="lg" className="size-10 border-2 border-primary-container/40 p-0.5">
-              <AvatarFallback className="bg-surface-container text-sm font-bold text-primary-container">
-                {getInitials(trainer.name)}
-              </AvatarFallback>
-            </Avatar>
+            <TrainerAvatar
+              className="size-10 border-2 border-primary-container/40 p-0.5"
+              hasPhoto={trainer.hasPhoto}
+              name={trainer.name}
+              tenantUserId={trainer.tenantUserId}
+            />
             <div className="min-w-0">
               <h2 className="truncate text-[15px] leading-tight font-semibold text-on-surface">
                 {trainer.name}
               </h2>
-              <span className="mt-0.5 inline-block max-w-full truncate rounded border border-primary-container/20 bg-primary-container/10 px-2 py-0.5 text-xs text-primary-container">
-                {trainer.specialty ?? "Especialidade não informada"}
+              <span
+                className="mt-0.5 inline-block max-w-full truncate rounded border border-primary-container/20 bg-primary-container/10 px-2 py-0.5 text-xs text-primary-container"
+                title={specialties}
+              >
+                {specialties}
               </span>
             </div>
           </div>
 
-          <DropdownMenu>
+          {canManage && <DropdownMenu>
             <DropdownMenuTrigger
               render={
                 <Button
@@ -80,12 +85,28 @@ export function TrainerCard({
                 <Edit3 aria-hidden="true" />
                 Editar professor
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onManageSchedule(trainer)}>
-                <UserRoundCog aria-hidden="true" />
-                Gerenciar horários
+              {trainer.canResendInvitation && (
+                <DropdownMenuItem onClick={() => onResendInvitation(trainer)}>
+                  <MailPlus aria-hidden="true" />
+                  Reenviar convite
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => onUploadPhoto(trainer)}>
+                <Camera aria-hidden="true" />
+                {trainer.hasPhoto ? "Alterar foto" : "Enviar foto"}
               </DropdownMenuItem>
+              {!pendingInvitation && (
+                <DropdownMenuItem
+                  className={!trainer.active ? "text-success focus:text-success" : "text-error focus:text-error"}
+                  onClick={() => onToggleStatus(trainer)}
+                >
+                  {trainer.active ? <UserRoundX aria-hidden="true" /> : <UserRoundCheck aria-hidden="true" />}
+                  {trainer.active ? "Desativar professor" : "Reativar professor"}
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
+          }
         </div>
 
         <div className="mb-3 flex min-w-0 items-center gap-2 border-b border-surface-container-high pb-3 text-xs text-on-surface-variant">
@@ -117,13 +138,17 @@ export function TrainerCard({
             aria-hidden="true"
             className={cn(
               "size-2 shrink-0 rounded-full",
-              trainer.active
+              pendingInvitation
+                ? "bg-primary-container"
+                : trainer.active
                 ? "bg-success shadow-[0_0_8px_rgba(34,197,94,0.6)]"
                 : "bg-on-surface-variant",
             )}
           />
           <span className="truncate text-xs font-medium text-on-surface">
-            {trainer.active ? "Cadastro ativo" : "Cadastro inativo"}
+            {pendingInvitation
+              ? "Convite pendente"
+              : trainer.active ? "Cadastro ativo" : "Cadastro inativo"}
           </span>
         </div>
         <Button

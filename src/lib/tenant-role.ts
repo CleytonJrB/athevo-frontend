@@ -40,6 +40,11 @@ const studentFinanceSettingsRoles = new Set<TenantRole>([
   TenantRole.Administrator,
 ])
 
+const trainerManagerRoles = new Set<TenantRole>([
+  TenantRole.Owner,
+  TenantRole.Administrator,
+])
+
 export function isTenantRole(role: string): role is TenantRole {
   return Object.values(TenantRole).some((candidate) => candidate === role)
 }
@@ -58,6 +63,10 @@ export function canManageStudentFinance(role?: string | null) {
 
 export function canManageStudentFinanceSettings(role?: string | null) {
   return Boolean(role && isTenantRole(role) && studentFinanceSettingsRoles.has(role))
+}
+
+export function canManageTrainers(role?: string | null) {
+  return Boolean(role && isTenantRole(role) && trainerManagerRoles.has(role))
 }
 
 export function getTenantRoleLabel(role: string) {
