@@ -19,6 +19,7 @@ import {
 import { Controller, useForm, useWatch } from "react-hook-form"
 
 import { AuthenticatedCommonTitle } from "@/components/layout/authenticated-common-title"
+import { DashboardFormSection } from "@/components/layout/dashboard-form-section"
 import { SelectInput } from "@/components/layout/select-input"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -40,7 +41,6 @@ import {
   studentFormSchema,
   type StudentFormData,
 } from "../_data/student-form"
-import { StudentFormSection } from "./student-form-section"
 
 const inputClassName =
   "h-10 border-outline-variant bg-surface-container text-on-surface shadow-none placeholder:text-on-surface-variant focus-visible:border-primary-container focus-visible:ring-primary-container/20"
@@ -301,7 +301,7 @@ export function StudentCreateForm() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <StudentFormSection icon={UserRound} title="Informações Pessoais">
+          <DashboardFormSection icon={UserRound} title="Informações Pessoais">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field className="md:col-span-2" data-invalid={Boolean(errors.fullName)}>
                 <FieldLabel htmlFor="student-name">Nome Completo</FieldLabel>
@@ -401,9 +401,9 @@ export function StudentCreateForm() {
                 </Field>
               </div>
             </div>
-          </StudentFormSection>
+          </DashboardFormSection>
 
-          <StudentFormSection icon={MapPin} title="Endereço">
+          <DashboardFormSection icon={MapPin} title="Endereço">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
               <Field className="md:col-span-2" data-invalid={Boolean(errors.zipCode)}>
                 <FieldLabel htmlFor="student-zip-code">CEP</FieldLabel>
@@ -525,7 +525,7 @@ export function StudentCreateForm() {
                 <FieldError errors={[errors.state]} />
               </Field>
             </div>
-          </StudentFormSection>
+          </DashboardFormSection>
         </div>
 
         <div className="space-y-6">
@@ -590,7 +590,7 @@ export function StudentCreateForm() {
             )}
           </div>
 
-          <StudentFormSection icon={CreditCard} title="Plano e Matrícula">
+          <DashboardFormSection icon={CreditCard} title="Plano e Matrícula">
             <div className="space-y-4">
               <Field data-invalid={Boolean(errors.plan)}>
                 <FieldLabel>Seleção de Plano</FieldLabel>
@@ -741,7 +741,7 @@ export function StudentCreateForm() {
                 </Field>
               )}
             </div>
-          </StudentFormSection>
+          </DashboardFormSection>
         </div>
       </div>
     </form>
