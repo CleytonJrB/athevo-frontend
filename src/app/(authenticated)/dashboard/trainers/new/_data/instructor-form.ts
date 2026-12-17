@@ -108,7 +108,7 @@ export const instructorFormDefaultValues: InstructorFormData = {
   shift: "full-time",
   specialties: [],
   technicalProfile: "strength",
-  weekendAvailable: true,
+  weekendAvailable: false,
   weeklyHours: 40,
 }
 

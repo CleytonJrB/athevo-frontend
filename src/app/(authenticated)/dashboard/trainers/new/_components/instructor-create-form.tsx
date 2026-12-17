@@ -40,6 +40,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { formatBrazilianPhone } from "@/lib/format-brazilian-phone"
 import { appToast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import {
@@ -66,17 +67,6 @@ const selectClassName =
   "h-10 border-outline-variant bg-surface-container text-on-surface shadow-none focus:border-primary-container focus:ring-primary-container/20"
 
 const profileIcons = [Dumbbell, UsersRound, UserRound, ClipboardCheck]
-function formatPhone(value: string) {
-  const digits = value.replace(/\D/g, "").slice(0, 11)
-  if (!digits) return ""
-  if (digits.length < 3) return `(${digits}`
-  if (digits.length < 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
-  if (digits.length <= 10) {
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
-  }
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
-}
-
 function formatFiscalDocument(value: string, type: InstructorDocumentType) {
   const limit = type === "cpf" ? 11 : 14
   const digits = value.replace(/\D/g, "").slice(0, limit)
@@ -348,7 +338,7 @@ export function InstructorCreateForm() {
                     className={inputClassName}
                     aria-invalid={Boolean(errors.phone)}
                     {...register("phone")}
-                    value={formatPhone(phone)}
+                    value={formatBrazilianPhone(phone)}
                     onChange={(event) =>
                       setValue("phone", event.target.value.replace(/\D/g, "").slice(0, 11), {
                         shouldDirty: true,
@@ -568,7 +558,7 @@ export function InstructorCreateForm() {
             <DashboardFormSection icon={Clock3} title="Jornada e Disponibilidade">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Field data-invalid={Boolean(errors.shift)}>
-                  <FieldLabel htmlFor="instructor-shift">Turno Principal</FieldLabel>
+                  <FieldLabel htmlFor="instructor-shift">Turno principal</FieldLabel>
                   <SelectInput
                     id="instructor-shift"
                     className={selectClassName}
@@ -583,7 +573,7 @@ export function InstructorCreateForm() {
                   <FieldError errors={[errors.shift]} />
                 </Field>
                 <Field data-invalid={Boolean(errors.weeklyHours)}>
-                  <FieldLabel htmlFor="instructor-weekly-hours">Horas Semanais</FieldLabel>
+                  <FieldLabel htmlFor="instructor-weekly-hours">Carga semanal total</FieldLabel>
                   <div className="relative">
                     <Input
                       id="instructor-weekly-hours"
@@ -601,6 +591,10 @@ export function InstructorCreateForm() {
                   <FieldError errors={[errors.weeklyHours]} />
                 </Field>
               </div>
+
+              <p className="mt-2 text-xs text-on-surface-variant">
+                O turno é o predominante; a carga semanal considera todos os horários de trabalho.
+              </p>
 
               <Controller
                 name="weekendAvailable"

@@ -21,6 +21,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { formatBrazilianPhone } from "@/lib/format-brazilian-phone"
 import { appToast } from "@/lib/toast"
 import { canManageTrainers } from "@/lib/tenant-role"
 import { cn } from "@/lib/utils"
@@ -119,6 +120,19 @@ export function TrainerDetailsSheet({
     formState: { errors },
   } = useForm<TrainerEditFormData>({
     resolver: yupResolver(editSchema),
+    defaultValues: {
+      councilState: "",
+      councilType: "",
+      department: "strength-conditioning",
+      jobTitle: "",
+      phone: "",
+      primaryShift: "full-time",
+      professionalRegistration: "",
+      specialties: [],
+      technicalProfile: "strength",
+      weekendAvailable: false,
+      weeklyHours: 40,
+    },
   })
 
   useEffect(() => {
@@ -139,6 +153,7 @@ export function TrainerDetailsSheet({
   }, [reset, trainer])
 
   const updateMutation = useMutation({
+    meta: { skipGlobalErrorToast: true },
     mutationFn: (data: TrainerEditFormData) => updateTrainer(tenantUserId!, {
       ...data,
       councilState: data.councilState || undefined,
@@ -194,7 +209,9 @@ export function TrainerDetailsSheet({
               <DetailRow icon={Phone} label="Telefone" value={trainer.phone ?? "Não informado"} />
               <DetailRow icon={BriefcaseBusiness} label="Cargo" value={trainer.jobTitle ?? "Não informado"} />
               <DetailRow icon={BadgeCheck} label="Registro" value={trainer.registrationNumber ?? "Não informado"} />
-              <DetailRow icon={Clock3} label="Jornada" value={`${trainer.weeklyHours ?? 0} h/semana`} />
+              <DetailRow icon={Clock3} label="Turno principal" value={shifts.find(([value]) => value === trainer.shift)?.[1] ?? "Não informado"} />
+              <DetailRow icon={Clock3} label="Carga semanal total" value={trainer.weeklyHours === null ? "Não informada" : `${trainer.weeklyHours} h/semana`} />
+              <DetailRow icon={Clock3} label="Fins de semana" value={trainer.weekendAvailable === null ? "Não informado" : trainer.weekendAvailable ? "Disponível" : "Indisponível"} />
             </dl>
             <div className="border-t border-border pt-4">
               <p className="text-xs font-medium text-on-surface-variant">Especialidades</p>
@@ -217,7 +234,23 @@ export function TrainerDetailsSheet({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="trainer-edit-phone">Telefone</FieldLabel>
-                <Input id="trainer-edit-phone" className={inputClassName} {...register("phone")} />
+                <Controller
+                  name="phone"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      id="trainer-edit-phone"
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="(85) 99999-9999"
+                      className={inputClassName}
+                      aria-invalid={Boolean(errors.phone)}
+                      value={formatBrazilianPhone(field.value)}
+                      onChange={(event) => field.onChange(event.target.value.replace(/\D/g, "").slice(0, 11))}
+                    />
+                  )}
+                />
                 <FieldError errors={[errors.phone]} />
               </Field>
               <Field>
@@ -278,27 +311,32 @@ export function TrainerDetailsSheet({
 
             <div className="grid grid-cols-2 gap-3">
               <Field>
-                <FieldLabel htmlFor="trainer-edit-shift">Turno</FieldLabel>
+                <FieldLabel htmlFor="trainer-edit-shift">Turno principal</FieldLabel>
                 <SelectInput id="trainer-edit-shift" className={inputClassName} {...register("primaryShift")}>
                   {shifts.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </SelectInput>
               </Field>
               <Field>
-                <FieldLabel htmlFor="trainer-edit-hours">Horas semanais</FieldLabel>
+                <FieldLabel htmlFor="trainer-edit-hours">Carga semanal total</FieldLabel>
                 <Input id="trainer-edit-hours" type="number" min={1} max={168} className={inputClassName} {...register("weeklyHours", { valueAsNumber: true })} />
+                <FieldError errors={[errors.weeklyHours]} />
               </Field>
             </div>
+
+            <p className="text-xs text-on-surface-variant">
+              O turno é o predominante; a carga semanal considera todos os horários de trabalho.
+            </p>
 
             <Controller name="weekendAvailable" control={control} render={({ field }) => (
               <label className="flex items-center gap-3 text-sm text-on-surface">
                 <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                Disponível aos finais de semana
+                Disponível aos fins de semana
               </label>
             )} />
           </form>
         ) : null}
 
-        {mode === "edit" && trainer && (
+        {mode === "edit" && trainer && trainer.technicalProfile !== null && (
           <SheetFooter className="flex-row justify-end border-t border-border px-5 py-3">
             <Button type="button" size="sm" variant="outline" disabled={updateMutation.isPending} onClick={() => onOpenChange(false)}>Cancelar</Button>
             <Button type="submit" size="sm" form="trainer-edit-form" disabled={updateMutation.isPending}>
