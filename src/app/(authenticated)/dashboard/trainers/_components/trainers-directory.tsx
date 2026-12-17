@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button"
 import { DataPagination } from "@/components/ui/data-pagination"
 import { canManageTrainers } from "@/lib/tenant-role"
 import { appToast } from "@/lib/toast"
-import { listTrainers, resendInstructorInvitation, setTrainerStatus, uploadTrainerPhoto } from "@/services/trainers-service"
+import { deleteTrainer, listTrainers, resendInstructorInvitation, setTrainerStatus, uploadTrainerPhoto } from "@/services/trainers-service"
 import type { Trainer, TrainerSummary } from "@/types/trainer"
 
 import { TrainerCard, TrainerCardSkeleton } from "./trainer-card"
+import { DeleteTrainerDialog } from "./delete-trainer-dialog"
 import { TrainerDetailsSheet } from "./trainer-details-sheet"
 import { TrainerFilters, type TrainerFilter } from "./trainer-filters"
 import { TrainersPageHeader } from "./trainers-page-header"
@@ -31,6 +32,7 @@ export function TrainersDirectory() {
   const [page, setPage] = useState(1)
   const [details, setDetails] = useState<{ mode: "edit" | "view"; tenantUserId: string } | null>(null)
   const [statusTrainer, setStatusTrainer] = useState<Trainer | null>(null)
+  const [trainerPendingDeletion, setTrainerPendingDeletion] = useState<Trainer | null>(null)
   const active = activeFilter === "all" ? undefined : activeFilter === "active"
   const canManage = canManageTrainers(session?.user.role)
 
@@ -75,6 +77,22 @@ export function TrainersDirectory() {
       appToast.success("Foto enviada", `A foto de ${variables.trainer.name} foi atualizada.`)
     },
     onError: (error) => appToast.error(error, { title: "Erro ao enviar foto" }),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (trainer: Trainer) => deleteTrainer(trainer.tenantUserId),
+    meta: {
+      errorFallback: "Não foi possível excluir o professor. Tente novamente.",
+      errorTitle: "Erro ao excluir professor",
+    },
+    onSuccess: async (_result, trainer) => {
+      setTrainerPendingDeletion(null)
+      if (details?.tenantUserId === trainer.tenantUserId) setDetails(null)
+      if (statusTrainer?.tenantUserId === trainer.tenantUserId) setStatusTrainer(null)
+      if (trainers.length === 1 && page > 1) setPage((current) => current - 1)
+      appToast.success("Professor excluído", `${trainer.name} foi removido desta academia.`)
+      await queryClient.invalidateQueries({ queryKey: ["trainers"] })
+    },
   })
 
   function handleFilterChange(filter: TrainerFilter) {
@@ -141,6 +159,7 @@ export function TrainersDirectory() {
                       canManage={canManage}
                       trainer={trainer}
                       onEdit={(item) => setDetails({ mode: "edit", tenantUserId: item.tenantUserId })}
+                      onDelete={setTrainerPendingDeletion}
                       onResendInvitation={(item) => resendMutation.mutate(item)}
                       onToggleStatus={setStatusTrainer}
                       onUploadPhoto={choosePhoto}
@@ -168,6 +187,12 @@ export function TrainersDirectory() {
         changing={statusMutation.isPending}
         onOpenChange={(open) => { if (!open) setStatusTrainer(null) }}
         onConfirm={() => { if (statusTrainer) statusMutation.mutate(statusTrainer) }}
+      />
+      <DeleteTrainerDialog
+        trainer={trainerPendingDeletion}
+        deleting={deleteMutation.isPending}
+        onOpenChange={(open) => { if (!open) setTrainerPendingDeletion(null) }}
+        onConfirm={() => { if (trainerPendingDeletion) deleteMutation.mutate(trainerPendingDeletion) }}
       />
     </div>
   )

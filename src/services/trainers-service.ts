@@ -90,6 +90,10 @@ export async function updateTrainer(
   await axios.patch(`/api/trainers/${tenantUserId}`, input)
 }
 
+export async function deleteTrainer(tenantUserId: string) {
+  await axios.delete(`/api/trainers/${tenantUserId}`)
+}
+
 export async function setTrainerStatus(
   tenantUserId: string,
   status: "active" | "inactive",

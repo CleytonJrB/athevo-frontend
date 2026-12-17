@@ -39,3 +39,13 @@ export async function PATCH(request: Request, context: RouteContext) {
     return problem(error, "Nao foi possivel atualizar o professor")
   }
 }
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  const { tenantUserId } = await context.params
+  try {
+    await Api.delete<void>(`/api/trainers/${tenantUserId}`)
+    return new NextResponse(null, { status: 204 })
+  } catch (error) {
+    return problem(error, "Nao foi possivel excluir o professor")
+  }
+}

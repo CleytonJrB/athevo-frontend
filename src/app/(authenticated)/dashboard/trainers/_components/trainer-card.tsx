@@ -1,10 +1,11 @@
-import { ArrowRight, Camera, Edit3, Mail, MailPlus, MoreVertical, UserRoundCheck, UserRoundX } from "lucide-react"
+import { ArrowRight, Camera, Edit3, Mail, MailPlus, MoreVertical, Trash2, UserRoundCheck, UserRoundX } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -18,6 +19,7 @@ interface TrainerCardProps {
   canManage: boolean
   trainer: Trainer
   onEdit: (trainer: Trainer) => void
+  onDelete: (trainer: Trainer) => void
   onResendInvitation: (trainer: Trainer) => void
   onToggleStatus: (trainer: Trainer) => void
   onUploadPhoto: (trainer: Trainer) => void
@@ -34,6 +36,7 @@ export function TrainerCard({
   canManage,
   trainer,
   onEdit,
+  onDelete,
   onResendInvitation,
   onToggleStatus,
   onUploadPhoto,
@@ -104,6 +107,15 @@ export function TrainerCard({
                   {trainer.active ? "Desativar professor" : "Reativar professor"}
                 </DropdownMenuItem>
               )}
+              <DropdownMenuSeparator className="my-1.5" />
+              <DropdownMenuItem
+                variant="destructive"
+                className="gap-2 py-1.5 hover:bg-destructive/15 focus:bg-destructive/20 dark:hover:bg-destructive/25"
+                onClick={() => onDelete(trainer)}
+              >
+                <Trash2 aria-hidden="true" />
+                Excluir professor
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           }
