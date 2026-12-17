@@ -5,11 +5,14 @@ import type {
   InstructorInvitationRequestResult,
   InstructorPhotoResult,
   InstructorPhotoUploadAuthorization,
+  InstructorDocumentCategory,
+  InstructorDocumentItem,
   TrainerDetails,
   TrainerListParams,
   TrainerPage,
   UpdateInstructorInput,
 } from "@/types/trainer"
+import { validateTrainerDocument } from "@/lib/trainer-document-options"
 
 interface ApiProblemDetails {
   detail?: string
@@ -144,4 +147,32 @@ export async function uploadTrainerPhoto(tenantUserId: string, file: File) {
     `/api/trainers/${tenantUserId}/photo/uploads/${authorization.data.assetId}/confirm`,
   )
   return confirmation.data
+}
+
+export async function listTrainerDocuments(tenantUserId: string, signal?: AbortSignal) {
+  const response = await axios.get<InstructorDocumentItem[]>(
+    `/api/trainers/${tenantUserId}/documents`, { signal },
+  )
+  return response.data
+}
+
+export async function uploadTrainerDocument(
+  tenantUserId: string,
+  file: File,
+  category: InstructorDocumentCategory,
+  expiresOn?: string,
+) {
+  validateTrainerDocument(file)
+  const formData = new FormData()
+  formData.append("file", file)
+  formData.append("category", category)
+  if (expiresOn) formData.append("expiresOn", expiresOn)
+  const response = await axios.post<InstructorDocumentItem>(
+    `/api/trainers/${tenantUserId}/documents`, formData,
+  )
+  return response.data
+}
+
+export async function deleteTrainerDocument(tenantUserId: string, documentId: string) {
+  await axios.delete(`/api/trainers/${tenantUserId}/documents/${documentId}`)
 }

@@ -118,3 +118,23 @@ export interface InstructorPhotoResult {
   expiresAt: string
   url: string
 }
+
+export type InstructorDocumentCategory =
+  | "professional-registration"
+  | "graduation-diploma"
+  | "specialization-certificate"
+  | "course-certificate"
+
+export interface InstructorDocumentItem {
+  id: string
+  category: InstructorDocumentCategory
+  status: "pending" | "ready" | "rejected" | "expired"
+  expiresOn: string | null
+  createdAt: string
+}
+
+export interface InstructorDocumentReadResult {
+  documentId: string
+  url: string
+  expiresAt: string
+}

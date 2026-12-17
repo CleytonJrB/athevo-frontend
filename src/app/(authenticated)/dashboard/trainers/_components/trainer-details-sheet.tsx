@@ -22,10 +22,13 @@ import {
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { appToast } from "@/lib/toast"
+import { canManageTrainers } from "@/lib/tenant-role"
 import { cn } from "@/lib/utils"
+import { useSession } from "next-auth/react"
 import { getTrainerDetails, updateTrainer } from "@/services/trainers-service"
 
 import { specialtyOptions, stateOptions, technicalProfiles } from "../new/_data/instructor-form"
+import { TrainerDocuments } from "./trainer-documents"
 
 type SheetMode = "edit" | "view"
 
@@ -100,6 +103,7 @@ export function TrainerDetailsSheet({
   open,
   tenantUserId,
 }: TrainerDetailsSheetProps) {
+  const { data: session } = useSession()
   const detailsQuery = useQuery({
     queryKey: ["trainers", tenantUserId, "details"],
     queryFn: ({ signal }) => getTrainerDetails(tenantUserId!, signal),
@@ -198,6 +202,15 @@ export function TrainerDetailsSheet({
                 {trainer.specialties.map((code) => specialtyOptions.find((item) => item.value === code)?.label ?? code).join(", ") || "Não informadas"}
               </p>
             </div>
+            {canManageTrainers(session?.user.role) && (trainer.technicalProfile === null ? (
+              <div className="mt-5 border-t border-border pt-5 text-sm text-on-surface-variant">
+                Este professor não tem perfil profissional cadastrado nesta academia. O envio de documentos depende desse cadastro.
+              </div>
+            ) : <TrainerDocuments tenantUserId={trainer.tenantUserId} />)}
+          </div>
+        ) : trainer && trainer.technicalProfile === null ? (
+          <div className="px-5 py-6 text-sm text-on-surface-variant">
+            Este professor não tem perfil profissional cadastrado nesta academia. A edição dos dados profissionais não está disponível para este cadastro.
           </div>
         ) : trainer ? (
           <form id="trainer-edit-form" className="flex-1 space-y-4 overflow-y-auto px-5 py-4" onSubmit={handleSubmit((data) => updateMutation.mutate(data))}>

@@ -16,7 +16,6 @@ import {
   Dumbbell,
   FolderOpen,
   Loader2,
-  LockKeyhole,
   Save,
   Trash2,
   UserRound,
@@ -45,8 +44,11 @@ import { appToast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import {
   createInstructorInvitation,
+  uploadTrainerDocument,
   uploadTrainerPhoto,
 } from "@/services/trainers-service"
+
+import { InstructorDocumentPicker, type PendingInstructorDocument } from "./instructor-document-picker"
 
 import {
   instructorFormDefaultValues,
@@ -100,6 +102,7 @@ export function InstructorCreateForm() {
   const photoInputRef = useRef<HTMLInputElement>(null)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
   const [photo, setPhoto] = useState<{ dataUrl: string; file: File } | null>(null)
+  const [documents, setDocuments] = useState<PendingInstructorDocument[]>([])
   const {
     clearErrors,
     control,
@@ -118,7 +121,7 @@ export function InstructorCreateForm() {
   const phone = useWatch({ control, name: "phone" })
 
   function requestCancel() {
-    if (isDirty || photo) {
+    if (isDirty || photo || documents.length > 0) {
       setCancelDialogOpen(true)
       return
     }
@@ -216,12 +219,37 @@ export function InstructorCreateForm() {
         }
       }
 
+      const failedDocuments: PendingInstructorDocument[] = []
+      for (const item of documents) {
+        try {
+          await uploadTrainerDocument(result.tenantUserId, item.file, item.category, item.expiresOn)
+        } catch {
+          failedDocuments.push(item)
+        }
+      }
+      if (failedDocuments.length > 0) {
+        appToast.action("Professor cadastrado, mas houve falha nos documentos", {
+          description: `${failedDocuments.length} imagem(ns) não enviada(s). O convite foi criado normalmente.`,
+          label: "Reenviar",
+          onAction: () => {
+            void Promise.allSettled(failedDocuments.map((item) =>
+              uploadTrainerDocument(result.tenantUserId, item.file, item.category, item.expiresOn),
+            )).then((results) => {
+              const failed = results.filter((item) => item.status === "rejected").length
+              if (failed) appToast.warning("Envio incompleto", `${failed} imagem(ns) ainda não foram enviadas. Reabra o perfil para tentar novamente.`)
+              else appToast.success("Documentos enviados")
+            })
+          },
+        })
+      }
+
       await queryClient.invalidateQueries({
         queryKey: ["trainers", session?.user.tenantId],
       })
       reset(instructorFormDefaultValues)
       setPhoto(null)
-      if (!photoFailed) {
+      setDocuments([])
+      if (!photoFailed && failedDocuments.length === 0) {
         appToast.success(
           "Convite enviado",
           "O professor receberá as instruções para ativar o acesso.",
@@ -256,12 +284,12 @@ export function InstructorCreateForm() {
               disabled={isSubmitting || invitationMutation.isPending}
               className="h-10 flex-1 bg-primary-container px-4 font-semibold text-black shadow-[0_4px_14px_rgba(250,204,21,0.18)] hover:bg-primary-container/90 sm:flex-none"
             >
-              {invitationMutation.isPending ? (
+              {isSubmitting ? (
                 <Loader2 aria-hidden="true" className="animate-spin" />
               ) : (
                 <Save aria-hidden="true" />
               )}
-              {invitationMutation.isPending ? "Enviando convite..." : "Cadastrar Professor"}
+              {isSubmitting ? "Salvando professor..." : "Cadastrar Professor"}
             </Button>
           </div>
         </div>
@@ -587,10 +615,10 @@ export function InstructorCreateForm() {
                     />
                     <span>
                       <span className="block text-sm font-medium text-on-surface">
-                        Disponibilidade aos finais de semana
+                        Disponível aos fins de semana
                       </span>
                       <span className="mt-1 block text-xs leading-relaxed text-on-surface-variant">
-                        Disponível para plantões técnicos e aulas especiais aos sábados e domingos.
+                        Marque quando também puder atender aos sábados ou domingos.
                       </span>
                     </span>
                   </label>
@@ -664,20 +692,9 @@ export function InstructorCreateForm() {
             <DashboardFormSection
               icon={FolderOpen}
               title="Documentos Complementares"
-              description="Disponível em uma próxima etapa."
+              description="Imagens de registro, diplomas e certificados."
             >
-              <div
-                aria-disabled="true"
-                className="flex w-full flex-col items-center justify-center rounded-lg border border-dashed border-outline-variant bg-surface-container-lowest p-5 text-center opacity-70"
-              >
-                <span className="mb-2 flex size-10 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant">
-                  <LockKeyhole aria-hidden="true" />
-                </span>
-                <span className="text-sm font-medium text-on-surface">Envio ainda indisponível</span>
-                <span className="mt-1 text-xs text-on-surface-variant">
-                  A política de segurança e retenção será concluída antes da liberação.
-                </span>
-              </div>
+              <InstructorDocumentPicker documents={documents} onChange={setDocuments} />
             </DashboardFormSection>
           </aside>
         </div>
@@ -696,12 +713,12 @@ export function InstructorCreateForm() {
             disabled={isSubmitting || invitationMutation.isPending}
             className="h-10 bg-primary-container px-6 font-semibold text-black hover:bg-primary-container/90"
           >
-            {invitationMutation.isPending ? (
+            {isSubmitting ? (
               <Loader2 aria-hidden="true" className="animate-spin" />
             ) : (
               <Save aria-hidden="true" />
             )}
-            {invitationMutation.isPending ? "Enviando convite..." : "Cadastrar Professor"}
+            {isSubmitting ? "Salvando professor..." : "Cadastrar Professor"}
           </Button>
         </div>
       </form>
