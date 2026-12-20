@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils"
 import { getAddressByPostalCode } from "@/services/postal-code-service"
 import { listActiveMembershipPlans } from "@/services/membership-plans-service"
 import { createStudentInvitation, uploadStudentPhoto } from "@/services/students-service"
-import { listTrainers } from "@/services/trainers-service"
+import { StudentTrainerSelect } from "./student-trainer-select"
 
 import {
   studentFormDefaultValues,
@@ -94,16 +94,6 @@ export function StudentCreateForm() {
   const membershipPlansQuery = useQuery({
     queryKey: ["membership-plans", "active"],
     queryFn: ({ signal }) => listActiveMembershipPlans(signal),
-  })
-  const trainersQuery = useQuery({
-    queryKey: ["trainers", session?.user.tenantId, "student-form", "active"],
-    queryFn: ({ signal }) => listTrainers(
-      { active: true, page: 1, pageSize: 100 },
-      signal,
-    ),
-    enabled: sessionStatus === "authenticated"
-      && Boolean(session?.user.tenantId)
-      && canManageTrainer,
   })
 
   async function finishStudentCreation() {
@@ -603,7 +593,7 @@ export function StudentCreateForm() {
                       value={field.value}
                       inputRef={field.ref}
                       aria-label="Seleção de plano"
-                      className="grid grid-cols-3 gap-2"
+                      className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3"
                       onBlur={field.onBlur}
                       onValueChange={field.onChange}
                     >
@@ -617,7 +607,7 @@ export function StudentCreateForm() {
                           <label
                             key={plan.id}
                             htmlFor={`student-plan-${plan.id}`}
-                            className="relative cursor-pointer overflow-hidden rounded-lg"
+                            className="relative flex min-w-0 cursor-pointer rounded-lg"
                           >
                             <RadioGroupItem
                               id={`student-plan-${plan.id}`}
@@ -625,16 +615,16 @@ export function StudentCreateForm() {
                               variant="card"
                             />
 
-                            <span className="relative flex min-h-16 flex-col items-center justify-center overflow-hidden rounded-lg border border-outline-variant px-2 py-1 text-xs font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high peer-focus-visible:border-primary-container peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container/30 peer-data-checked:border-primary-container peer-data-checked:bg-primary-container/10 peer-data-checked:text-primary-container sm:text-sm">
-                              <span>{plan.name}</span>
+                            <span className="relative flex min-h-24 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-outline-variant px-2 py-2 text-center text-xs font-medium leading-4 text-on-surface-variant transition-colors hover:bg-surface-container-high peer-focus-visible:border-primary-container peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container/30 peer-data-checked:border-primary-container peer-data-checked:bg-primary-container/10 peer-data-checked:text-primary-container sm:text-sm">
+                              <span className="max-w-full break-words">{plan.name}</span>
                               {price && (
-                                <span className="text-xs font-normal text-on-surface-variant">
+                                <span className="max-w-full break-words text-xs font-normal text-on-surface-variant">
                                   {formatCurrency(price.amount, price.currency)}
                                   /{price.billingInterval === "yearly" ? "ano" : "mês"}
                                 </span>
                               )}
                               {monthlyEquivalent !== null && (
-                                <span className="text-xs font-normal text-on-surface-variant">
+                                <span className="max-w-full break-words text-xs font-normal text-on-surface-variant">
                                   equivale a {formatCurrency(monthlyEquivalent, price.currency)}/mês
                                 </span>
                               )}
@@ -709,34 +699,21 @@ export function StudentCreateForm() {
               {canManageTrainer && (
                 <Field data-invalid={Boolean(errors.trainer)}>
                 <FieldLabel htmlFor="student-trainer">Professor Vinculado</FieldLabel>
-                <SelectInput
-                  id="student-trainer"
-                  className={selectClassName}
-                  aria-invalid={Boolean(errors.trainer)}
-                  {...register("trainer")}
-                >
-                  <option value="">Nenhum professor</option>
-                  {trainersQuery.data?.items.map((trainer) => (
-                    <option key={trainer.tenantUserId} value={trainer.tenantUserId}>
-                      {trainer.name}
-                    </option>
-                  ))}
-                </SelectInput>
-                {trainersQuery.isPending && (
-                  <p className="text-xs text-on-surface-variant">
-                    Carregando professores...
-                  </p>
-                )}
-                {trainersQuery.isError && (
-                  <p role="alert" className="text-xs text-error">
-                    {trainersQuery.error.message}
-                  </p>
-                )}
-                {trainersQuery.isSuccess && trainersQuery.data.items.length === 0 && (
-                  <p role="status" className="text-xs text-on-surface-variant">
-                    Nenhum professor ativo esta disponivel.
-                  </p>
-                )}
+                <Controller
+                  name="trainer"
+                  control={control}
+                  render={({ field }) => (
+                    <StudentTrainerSelect
+                      id="student-trainer"
+                      tenantId={session?.user.tenantId ?? ""}
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      invalid={Boolean(errors.trainer)}
+                      enabled={sessionStatus === "authenticated"}
+                    />
+                  )}
+                />
                   <FieldError errors={[errors.trainer]} />
                 </Field>
               )}
