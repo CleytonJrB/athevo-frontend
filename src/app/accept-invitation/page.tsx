@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { AcceptStudentInvitationForm } from "./_components/accept-student-invitation-form"
+import { AcceptInvitationForm } from "./_components/accept-invitation-form"
 
 export const metadata: Metadata = {
   title: "Aceitar convite",
@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 }
 
 export default function AcceptInvitationPage() {
-  return <AcceptStudentInvitationForm />
+  return <AcceptInvitationForm />
 }

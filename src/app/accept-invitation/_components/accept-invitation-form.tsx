@@ -14,9 +14,9 @@ import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { appToast } from "@/lib/toast"
 import {
-  acceptStudentInvitation,
-  lookupStudentInvitation,
-} from "@/services/students-service"
+  acceptInvitation,
+  lookupInvitation,
+} from "@/services/invitations-service"
 
 type InvitationView =
   | "existing"
@@ -26,7 +26,7 @@ type InvitationView =
   | "accepted"
   | "unavailable"
 
-export function AcceptStudentInvitationForm() {
+export function AcceptInvitationForm() {
   const router = useRouter()
   const [token] = useState<string | null>(() =>
     typeof window === "undefined"
@@ -47,13 +47,13 @@ export function AcceptStudentInvitationForm() {
 
   const invitationQuery = useQuery({
     enabled: Boolean(token),
-    queryKey: ["student-invitation", token],
-    queryFn: () => lookupStudentInvitation(token ?? ""),
+    queryKey: ["invitation", token],
+    queryFn: () => lookupInvitation(token ?? ""),
     retry: false,
   })
 
   const acceptanceMutation = useMutation({
-    mutationFn: acceptStudentInvitation,
+    mutationFn: acceptInvitation,
     meta: { skipGlobalErrorToast: true },
     onSuccess: () => {
       setAccepted(true)
@@ -117,6 +117,7 @@ export function AcceptStudentInvitationForm() {
         {currentView === "accepted" && (
           <InvitationAccepted
             academyName={academyName}
+            purpose={invitationQuery.data?.purpose ?? "student"}
             onLogin={() => router.replace("/login")}
           />
         )}
@@ -136,7 +137,7 @@ export function AcceptStudentInvitationForm() {
         {currentView === "new" && (
           <InvitationContent
             academyName={academyName}
-            description="Crie uma senha segura para concluir seu cadastro de aluno."
+            description={`Crie uma senha segura para concluir seu cadastro de ${invitationQuery.data?.purpose === "instructor" ? "professor" : "aluno"}.`}
           >
             <AccountSetupForm
               password={password}
@@ -447,9 +448,11 @@ function InvitationProcessing({ academyName }: { academyName: string }) {
 
 function InvitationAccepted({
   academyName,
+  purpose,
   onLogin,
 }: {
   academyName: string
+  purpose: "student" | "instructor"
   onLogin: () => void
 }) {
   return (
@@ -459,13 +462,12 @@ function InvitationAccepted({
         Convite aceito!
       </h1>
       <p className="mb-6 text-sm leading-relaxed text-[#A1A1AA]">
-        Seu acesso como aluno à{" "}
+        Seu acesso como {purpose === "instructor" ? "professor" : "aluno"} à{" "}
         <strong className="font-medium text-[#F2F2F2]">{academyName}</strong> foi
         liberado com sucesso.
       </p>
       <div className="mb-6 rounded-lg border border-[#34352F] bg-[#08090A] p-3.5 text-xs leading-relaxed text-[#A1A1AA]">
-        Você já pode acessar seus treinos, horários de aula e dados financeiros pelo
-        portal do aluno.
+        Você já pode entrar na plataforma com sua conta.
       </div>
       <Button
         type="button"
