@@ -1,3 +1,5 @@
+export type TrainerStatus = "active" | "inactive" | "pendingInvitation"
+
 export interface Trainer {
   active: boolean
   activity: string | null
@@ -13,7 +15,7 @@ export interface Trainer {
   registrationNumber: string | null
   shift: string | null
   specialty: string | null
-  status: string
+  status: TrainerStatus
   weeklyHours: number | null
 }
 
@@ -37,7 +39,7 @@ export interface TrainerDetails {
   registrationNumber: string | null
   shift: string | null
   specialties: string[]
-  status: string
+  status: TrainerStatus
   technicalProfile: string | null
   tenantUserId: string
   weeklyHours: number | null

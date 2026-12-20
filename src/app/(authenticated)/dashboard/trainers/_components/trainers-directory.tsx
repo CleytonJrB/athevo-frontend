@@ -52,7 +52,7 @@ export function TrainersDirectory() {
     mutationFn: (trainer: Trainer) => resendInstructorInvitation(trainer.tenantUserId),
     onSuccess: async (_result, trainer) => {
       await refreshTrainers()
-      appToast.success("Convite reenviado", `Um novo convite foi enviado para ${trainer.name}.`)
+      appToast.success("Reenvio solicitado", `O novo convite para ${trainer.name} será enviado em breve.`)
     },
     onError: (error) => appToast.error(error, { title: "Erro ao reenviar convite" }),
   })
@@ -158,6 +158,7 @@ export function TrainersDirectory() {
                       key={trainer.id}
                       canManage={canManage}
                       trainer={trainer}
+                      resendingInvitation={resendMutation.isPending && resendMutation.variables?.tenantUserId === trainer.tenantUserId}
                       onEdit={(item) => setDetails({ mode: "edit", tenantUserId: item.tenantUserId })}
                       onDelete={setTrainerPendingDeletion}
                       onResendInvitation={(item) => resendMutation.mutate(item)}

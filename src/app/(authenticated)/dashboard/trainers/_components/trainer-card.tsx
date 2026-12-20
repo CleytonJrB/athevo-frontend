@@ -1,4 +1,4 @@
-import { ArrowRight, Camera, Edit3, Mail, MailPlus, MoreVertical, Trash2, UserRoundCheck, UserRoundX } from "lucide-react"
+import { ArrowRight, Camera, Edit3, Loader2, Mail, MailPlus, MoreVertical, Trash2, UserRoundCheck, UserRoundX } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -18,6 +18,7 @@ import { TrainerAvatar } from "./trainer-avatar"
 interface TrainerCardProps {
   canManage: boolean
   trainer: Trainer
+  resendingInvitation: boolean
   onEdit: (trainer: Trainer) => void
   onDelete: (trainer: Trainer) => void
   onResendInvitation: (trainer: Trainer) => void
@@ -35,6 +36,7 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
 export function TrainerCard({
   canManage,
   trainer,
+  resendingInvitation,
   onEdit,
   onDelete,
   onResendInvitation,
@@ -42,7 +44,7 @@ export function TrainerCard({
   onUploadPhoto,
   onView,
 }: TrainerCardProps) {
-  const pendingInvitation = trainer.status === "pending-invitation"
+  const pendingInvitation = trainer.status === "pendingInvitation"
   const specialties = formatTrainerSpecialties(trainer.specialty)
 
   return (
@@ -76,12 +78,13 @@ export function TrainerCard({
                   type="button"
                   variant="ghost"
                   size="icon-sm"
+                  aria-busy={resendingInvitation}
                   aria-label={`Mais opções para ${trainer.name}`}
                   className="text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
                 />
               }
             >
-              <MoreVertical aria-hidden="true" />
+              {resendingInvitation ? <Loader2 aria-hidden="true" className="animate-spin" /> : <MoreVertical aria-hidden="true" />}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem onClick={() => onEdit(trainer)}>
@@ -89,9 +92,9 @@ export function TrainerCard({
                 Editar professor
               </DropdownMenuItem>
               {trainer.canResendInvitation && (
-                <DropdownMenuItem onClick={() => onResendInvitation(trainer)}>
-                  <MailPlus aria-hidden="true" />
-                  Reenviar convite
+                <DropdownMenuItem disabled={resendingInvitation} onClick={() => onResendInvitation(trainer)}>
+                  {resendingInvitation ? <Loader2 aria-hidden="true" className="animate-spin" /> : <MailPlus aria-hidden="true" />}
+                  {resendingInvitation ? "Reenviando convite..." : "Reenviar convite"}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={() => onUploadPhoto(trainer)}>

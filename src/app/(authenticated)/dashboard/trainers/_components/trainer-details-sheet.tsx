@@ -199,7 +199,7 @@ export function TrainerDetailsSheet({
             <div className="border-b border-border pb-4">
               <p className="text-lg font-semibold text-on-surface">{trainer.name}</p>
               <p className="mt-1 text-sm text-on-surface-variant">
-                {trainer.status === "pending-invitation"
+                {trainer.status === "pendingInvitation"
                   ? "Convite pendente"
                   : trainer.active ? "Professor ativo" : "Professor inativo"}
               </p>
