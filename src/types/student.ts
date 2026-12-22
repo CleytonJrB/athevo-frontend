@@ -17,6 +17,53 @@ export interface Student {
 
 export type StudentDetails = Student
 
+export interface StudentEdit {
+  tenantUserId: string
+  profileVersion: string
+  personal: {
+    firstName: string
+    lastName: string
+    email: string
+    phone: string | null
+    birthDate: string | null
+    documentMasked: string | null
+    hasDocument: boolean
+  }
+  address: {
+    zipCode: string | null
+    state: string | null
+    city: string | null
+    district: string | null
+    street: string | null
+    number: string | null
+    complement: string | null
+  }
+  enrollment: {
+    status: string
+    planName: string | null
+    agreedAmount: number
+    currency: string
+    startDate: string
+    dueDay: number
+    autoRenew: boolean
+  } | null
+  primaryTrainer: { tenantUserId: string; name: string } | null
+  hasPhoto: boolean
+}
+
+export interface UpdateStudentProfileInput {
+  expectedProfileVersion: string
+  phone: string
+  birthDate: string
+  zipCode: string
+  state: string
+  city: string
+  district: string
+  street: string
+  number: string
+  complement: string | null
+}
+
 export interface StudentPage {
   items: Student[]
   page: number

@@ -6,6 +6,8 @@ import type {
   StudentInvitationLookupResult,
   StudentInvitationRequestResult,
   StudentDetails,
+  StudentEdit,
+  UpdateStudentProfileInput,
   StudentListParams,
   StudentPage,
   StudentPhotoResult,
@@ -69,6 +71,19 @@ export async function getStudentDetails(
 
     throw error
   }
+}
+
+export async function getStudentEdit(tenantUserId: string, signal?: AbortSignal) {
+  const response = await axios.get<StudentEdit>(`/api/students/${tenantUserId}/edit`, { signal })
+  return response.data
+}
+
+export async function updateStudentProfile(tenantUserId: string, input: UpdateStudentProfileInput) {
+  await axios.put(`/api/students/${tenantUserId}/profile`, input)
+}
+
+export async function setStudentPrimaryTrainer(tenantUserId: string, trainerTenantUserId: string | null) {
+  await axios.put(`/api/students/${tenantUserId}/primary-trainer`, { trainerTenantUserId })
 }
 
 export async function getStudentPhoto(
