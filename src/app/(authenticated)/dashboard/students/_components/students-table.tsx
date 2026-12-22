@@ -18,7 +18,7 @@ interface StudentsTableProps {
   loading?: boolean
   students: Student[]
   onDelete?: (student: Student) => void
-  onEdit: (student: Student) => void
+  onEdit?: (student: Student) => void
   onResendInvitation: (student: Student) => void
   onUploadPhoto: (student: Student) => void
   onView: (student: Student) => void
@@ -189,7 +189,7 @@ export function StudentsTable({
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
-                      <Button
+                      {onEdit && <Button
                         type="button"
                         variant="ghost"
                         size="icon"
@@ -199,7 +199,7 @@ export function StudentsTable({
                         className="text-on-surface-variant hover:bg-surface-container hover:text-primary-container"
                       >
                         <Edit3 aria-hidden="true" />
-                      </Button>
+                      </Button>}
 
                       <DropdownMenu>
                         <DropdownMenuTrigger
@@ -223,13 +223,13 @@ export function StudentsTable({
                             <Eye aria-hidden="true" />
                             Ver perfil
                           </DropdownMenuItem>
-                          <DropdownMenuItem
+                          {onEdit && <DropdownMenuItem
                             className="gap-2 py-1.5"
                             onClick={() => onEdit(student)}
                           >
                             <Edit3 aria-hidden="true" />
                             Editar cadastro
-                          </DropdownMenuItem>
+                          </DropdownMenuItem>}
                           <DropdownMenuItem
                             className="gap-2 py-1.5"
                             disabled={isUploadingPhoto}

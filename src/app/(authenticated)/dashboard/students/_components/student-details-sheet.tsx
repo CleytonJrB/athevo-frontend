@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getStudentDetails } from "@/services/students-service"
+import { canEditStudentProfile } from "@/lib/tenant-role"
 
 import { StudentAvatar } from "./student-avatar"
 
@@ -122,6 +123,11 @@ export function StudentDetailsSheet({
                 value={dateFormatter.format(new Date(student.createdAt))}
               />
             </dl>
+            {canEditStudentProfile(session?.user.role) && (
+              <Button className="mt-5 w-full" href={`/dashboard/students/${student.tenantUserId}/edit`}>
+                Editar cadastro
+              </Button>
+            )}
           </div>
         ) : null}
       </SheetContent>

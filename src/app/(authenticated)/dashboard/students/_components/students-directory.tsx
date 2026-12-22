@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Search } from "lucide-react"
 import { useSession } from "next-auth/react"
+import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { DataPagination } from "@/components/ui/data-pagination"
 import { Input } from "@/components/ui/input"
-import { canDeleteStudents } from "@/lib/tenant-role"
+import { canDeleteStudents, canEditStudentProfile } from "@/lib/tenant-role"
 import { appToast } from "@/lib/toast"
 import {
   deleteStudent,
@@ -32,6 +33,7 @@ const pageSize = 10
 export function StudentsDirectory() {
   const { data: session, status: sessionStatus } = useSession()
   const queryClient = useQueryClient()
+  const router = useRouter()
   const [status, setStatus] = useState<StudentStatusFilter>("all")
   const [search, setSearch] = useState("")
   const [debouncedSearch, setDebouncedSearch] = useState("")
@@ -137,10 +139,6 @@ export function StudentsDirectory() {
   function handleStatusChange(nextStatus: StudentStatusFilter) {
     setStatus(nextStatus)
     setPage(1)
-  }
-
-  function showPendingAction(action: string, student: Student) {
-    appToast.info(`${action} de ${student.name} estará disponível em breve.`)
   }
 
   function viewStudent(student: Student) {
@@ -271,7 +269,9 @@ export function StudentsDirectory() {
                   ? setStudentPendingDeletion
                   : undefined
               }
-              onEdit={(student) => showPendingAction("A edição", student)}
+              onEdit={canEditStudentProfile(session?.user.role)
+                ? (student) => router.push(`/dashboard/students/${student.tenantUserId}/edit`)
+                : undefined}
               onUploadPhoto={chooseStudentPhoto}
               onResendInvitation={(student) => resendInvitationMutation.mutate(student)}
               onView={viewStudent}

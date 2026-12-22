@@ -27,6 +27,14 @@ export type AuthBreadcrumbItem = {
 }
 
 function getRouteBreadcrumbs(pathname: string): AuthBreadcrumbItem[] {
+  if (/^\/dashboard\/students\/[^/]+\/edit\/?$/.test(pathname)) {
+    return [
+      { label: "Athevo", href: "/dashboard" },
+      { label: "Alunos", href: "/dashboard/students" },
+      { label: "Editar aluno" },
+    ]
+  }
+
   if (
     pathname.startsWith("/dashboard/") &&
     !implementedDashboardRoutes.has(pathname)
