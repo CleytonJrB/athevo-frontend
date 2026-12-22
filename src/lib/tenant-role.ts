@@ -24,6 +24,12 @@ const studentTrainerManagerRoles = new Set<TenantRole>([
   TenantRole.Manager,
 ])
 
+const studentProfileManagerRoles = new Set<TenantRole>([
+  TenantRole.Owner,
+  TenantRole.Administrator,
+  TenantRole.Manager,
+])
+
 const studentDeletionRoles = new Set<TenantRole>([
   TenantRole.Owner,
   TenantRole.Administrator,
@@ -51,6 +57,10 @@ export function isTenantRole(role: string): role is TenantRole {
 
 export function canManageStudentTrainers(role?: string | null) {
   return Boolean(role && isTenantRole(role) && studentTrainerManagerRoles.has(role))
+}
+
+export function canEditStudentProfile(role?: string | null) {
+  return Boolean(role && isTenantRole(role) && studentProfileManagerRoles.has(role))
 }
 
 export function canDeleteStudents(role?: string | null) {

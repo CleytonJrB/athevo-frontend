@@ -11,10 +11,11 @@ interface StudentTrainerSelectProps {
   onChange: (value: string) => void
   tenantId: string
   value: string
+  selectedOption?: { value: string; label: string }
 }
 
 export function StudentTrainerSelect({
-  enabled, id, invalid, onBlur, onChange, tenantId, value,
+  enabled, id, invalid, onBlur, onChange, tenantId, value, selectedOption,
 }: StudentTrainerSelectProps) {
   return (
     <AsyncPaginatedSelect
@@ -48,6 +49,7 @@ export function StudentTrainerSelect({
       searchAriaLabel="Buscar professor"
       listAriaLabel="Professores ativos"
       selectedValueFallback="Professor selecionado"
+      selectedOption={selectedOption}
     />
   )
 }
