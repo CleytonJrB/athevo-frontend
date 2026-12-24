@@ -110,7 +110,7 @@ function SummaryCard({
           <span className="text-xs font-medium tracking-wider text-on-surface-variant uppercase">
             {label}
           </span>
-          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${toneClasses[badgeTone]}`}>
+          <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${toneClasses[badgeTone]}`}>
             {icon}
             {badge}
           </span>

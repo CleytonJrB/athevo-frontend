@@ -187,7 +187,7 @@ export default function Home() {
 
       <section id="top" className="relative mx-auto grid max-w-[98%] gap-16 px-6 pb-24 pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:px-8 lg:pb-28 lg:pt-16">
         <div className="relative z-10 flex flex-col items-center text-center lg:items-start lg:text-left">
-          <span className="inline-flex items-center gap-2 rounded-full border border-yellow-400/20 bg-yellow-400/10 px-4 py-1 text-sm text-yellow-200">
+          <span className="inline-flex items-center gap-2 rounded-md border border-yellow-400/20 bg-yellow-400/10 px-4 py-1 text-sm text-yellow-200">
             <Sparkles className="size-4" /> Plataforma para gestão fitness
           </span>
 
@@ -278,7 +278,7 @@ export default function Home() {
           ].map(({ title, description, icon: Icon, active }) => (
             <div
               key={title}
-              className={`relative rounded-[24px] border p-8 text-center transition duration-300 hover:-translate-y-2 ${active
+              className={`relative rounded-md border p-8 text-center transition duration-300 hover:-translate-y-2 ${active
                 ? "border-yellow-400/40 bg-zinc-900 shadow-[0_0_30px_rgba(250,204,21,0.12)]"
                 : "border-white/8 bg-zinc-900/80"
                 }`}
@@ -307,7 +307,7 @@ export default function Home() {
           {benefitCards.map(({ title, description, icon: Icon }) => (
             <div
               key={title}
-              className="group rounded-[24px] border border-white/8 bg-zinc-900/80 p-7 transition duration-300 hover:border-yellow-400/40 hover:bg-zinc-900"
+              className="group rounded-md border border-white/8 bg-zinc-900/80 p-7 transition duration-300 hover:border-yellow-400/40 hover:bg-zinc-900"
             >
               <div className="mb-5 flex size-12 items-center justify-center rounded-2xl bg-zinc-800 text-zinc-300 transition group-hover:bg-yellow-400/10 group-hover:text-yellow-300">
                 <Icon className="size-5" />
@@ -363,7 +363,7 @@ export default function Home() {
                 }`}
             >
               {plan.highlighted ? (
-                <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-yellow-300 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-black">
+                <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-md bg-yellow-300 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-black">
                   Mais popular
                 </div>
               ) : null}
@@ -416,7 +416,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-[98%] px-6 pb-24 lg:px-8">
-        <div className="relative overflow-hidden rounded-[32px] border border-white/8 bg-linear-to-br from-zinc-900 to-[#09090b] px-6 py-16 text-center shadow-[0_0_50px_rgba(250,204,21,0.05)] md:px-12">
+        <div className="relative overflow-hidden rounded-md border border-white/8 bg-linear-to-br from-zinc-900 to-[#09090b] px-6 py-16 text-center shadow-[0_0_50px_rgba(250,204,21,0.05)] md:px-12">
           <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(250,204,21,0.12),transparent_58%)]" />
           <div className="relative mx-auto max-w-3xl">
             <h2 className="text-4xl font-semibold tracking-tight text-white md:text-5xl">

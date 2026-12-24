@@ -9,7 +9,7 @@ export function InvoiceStatusBadge({ invoice }: { invoice: StudentInvoice }) {
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex w-fit items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-medium",
         tone === "paid" && "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
         tone === "open" && "border-blue-500/30 bg-blue-500/10 text-blue-400",
         tone === "partial" && "border-amber-500/30 bg-amber-500/10 text-amber-400",

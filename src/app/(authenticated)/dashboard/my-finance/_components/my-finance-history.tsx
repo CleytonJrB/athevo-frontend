@@ -72,7 +72,7 @@ export function MyFinanceHistory({
           <h2 id="invoice-history-title" className="text-base font-bold text-on-surface">
             Histórico de Faturas
           </h2>
-          <span className="rounded-full border border-outline-variant bg-surface-container-high px-2.5 py-0.5 font-mono text-xs text-on-surface-variant">
+          <span className="rounded-md border border-outline-variant bg-surface-container-high px-2.5 py-0.5 font-mono text-xs text-on-surface-variant">
             {filteredInvoices.length} {filteredInvoices.length === 1 ? "registro" : "registros"}
           </span>
         </div>

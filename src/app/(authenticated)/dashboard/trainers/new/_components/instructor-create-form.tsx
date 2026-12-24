@@ -492,7 +492,7 @@ export function InstructorCreateForm() {
                             size="sm"
                             aria-pressed={selected}
                             className={cn(
-                              "rounded-full border-outline-variant bg-surface-container-lowest px-3 text-xs text-on-surface-variant hover:border-outline hover:bg-surface-container-high hover:text-on-surface",
+                              "rounded-md border-outline-variant bg-surface-container-lowest px-3 text-xs text-on-surface-variant hover:border-outline hover:bg-surface-container-high hover:text-on-surface",
                               selected && "border-primary-container bg-primary-container/10 text-primary-container hover:border-primary-container hover:bg-primary-container/15 hover:text-primary-container",
                             )}
                             onClick={() => {

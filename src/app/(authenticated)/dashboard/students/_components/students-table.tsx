@@ -74,7 +74,7 @@ function StudentsTableSkeleton() {
         <Skeleton className="h-4 w-28" />
       </td>
       <td className="px-6 py-4">
-        <Skeleton className="h-6 w-20 rounded-full" />
+        <Skeleton className="h-6 w-20 rounded-md" />
       </td>
       <td className="px-6 py-4">
         <Skeleton className="h-4 w-24" />
@@ -171,7 +171,7 @@ export function StudentsTable({
                   <td className="px-6 py-4">
                     <span
                       className={cn(
-                        "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium",
+                        "inline-flex items-center gap-2 rounded-md border px-2.5 py-1 text-xs font-medium",
                         status.className,
                       )}
                     >

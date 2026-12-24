@@ -340,7 +340,7 @@ function EnrollmentValue({ label, value, status }: { label: string; value: strin
   const statusClass = status === "active"
     ? "border-success/20 bg-success/10 text-success"
     : "border-border bg-surface-container text-on-surface-variant"
-  return <div className="min-w-0 space-y-1"><dt className="text-sm text-on-surface-variant">{label}</dt><dd className={status ? `inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${statusClass}` : "break-words text-sm font-medium"}>{value}</dd></div>
+  return <div className="min-w-0 space-y-1"><dt className="text-sm text-on-surface-variant">{label}</dt><dd className={status ? `inline-flex rounded-md border px-2.5 py-1 text-xs font-medium ${statusClass}` : "break-words text-sm font-medium"}>{value}</dd></div>
 }
 
 function Comparison({ title, fields }: { title: string; fields: Partial<ProfileFields> }) {
