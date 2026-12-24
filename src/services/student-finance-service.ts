@@ -53,6 +53,17 @@ export async function listMyStudentInvoices(
   return response.data
 }
 
+export async function listStudentInvoicesForStudent(
+  studentTenantUserId: string,
+  signal?: AbortSignal,
+) {
+  const response = await axios.get<StudentInvoice[]>(
+    "/api/student-finance/invoices",
+    { params: { studentTenantUserId, page: 1, pageSize: 3 }, signal },
+  )
+  return response.data
+}
+
 export async function getStudentFinanceSettings(signal?: AbortSignal) {
   const response = await axios.get<StudentFinanceSettings>(
     "/api/student-finance/settings",
