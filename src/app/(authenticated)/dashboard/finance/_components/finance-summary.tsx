@@ -54,7 +54,7 @@ export function FinanceSummary({ invoices }: { invoices: StudentInvoice[] }) {
       {summary.map((item) => {
         const Icon = item.icon
         return (
-          <article key={item.label} className="rounded-xl border border-border bg-surface p-4 transition-colors hover:border-outline-variant">
+          <article key={item.label} className="rounded-md border bg-surface p-4 transition-colors border-outline-variant">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-semibold tracking-wider text-on-surface-variant uppercase">

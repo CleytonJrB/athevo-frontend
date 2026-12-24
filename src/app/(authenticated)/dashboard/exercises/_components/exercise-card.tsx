@@ -14,7 +14,7 @@ export function ExerciseCard({ exercise, onSelect }: ExerciseCardProps) {
   const muscles = exercise.primaryMuscles.map((item) => item.name).join(", ")
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface-glass backdrop-blur-xl transition-[border-color,transform,box-shadow] hover:-translate-y-0.5 hover:border-outline hover:shadow-[0_16px_40px_rgba(0,0,0,0.22)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface-glass backdrop-blur-xl transition-[border-color,transform,box-shadow] hover:-translate-y-0.5 hover:border-outline hover:shadow-[0_16px_40px_rgba(0,0,0,0.22)]">
       <div className="relative flex h-36 items-center justify-center overflow-hidden border-b border-border bg-surface">
         <Dumbbell
           aria-hidden="true"

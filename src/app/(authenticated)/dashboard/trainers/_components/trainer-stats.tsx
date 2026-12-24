@@ -44,7 +44,7 @@ export function TrainerStats({ loading = false, summary }: TrainerStatsProps) {
         return (
           <article
             key={stat.label}
-            className="rounded-xl border border-surface-container-high bg-surface p-5"
+            className="rounded-md border border-outline-variant bg-surface p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

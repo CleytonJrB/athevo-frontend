@@ -13,7 +13,7 @@ export function FinanceFilters({ status, onStatusChange }: FinanceFiltersProps) 
   return (
     <section
       aria-label="Filtros financeiros"
-      className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 rounded-md border border-outline-variant bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="text-sm text-on-surface-variant">
         Consulte as faturas emitidas para os alunos da academia.

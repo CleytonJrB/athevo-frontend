@@ -48,7 +48,7 @@ export function TrainerCard({
   const specialties = formatTrainerSpecialties(trainer.specialty)
 
   return (
-    <article className="group flex h-full flex-col justify-between rounded-xl border border-surface-container-high bg-surface p-4 transition-colors hover:border-outline-variant">
+    <article className="group flex h-full flex-col justify-between rounded-md border border-surface-container-high bg-surface p-4 transition-colors hover:border-outline-variant">
       <div className="mb-3">
         <div className="mb-3 flex min-h-10 items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
