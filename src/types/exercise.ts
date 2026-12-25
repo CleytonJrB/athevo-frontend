@@ -14,6 +14,7 @@ export interface ExerciseListItem {
 }
 
 export interface ExercisePage {
+  canCreate: boolean
   items: ExerciseListItem[]
   page: number
   pageSize: number
@@ -68,6 +69,9 @@ export interface ExerciseMedia {
 }
 
 export interface ExerciseDetails {
+  canEdit: boolean
+  canDelete: boolean
+  exerciseVersion: string | null
   attribution: ExerciseAttribution | null
   category: ExerciseReference | null
   description: string
@@ -81,4 +85,45 @@ export interface ExerciseDetails {
   source: string | null
   sourceAttribution: string | null
   translations: ExerciseTranslation[]
+}
+
+export type ExerciseReferenceKind = "categories" | "muscles" | "equipment"
+
+export interface ExerciseEditReference extends ExerciseReference {
+  isAvailable: boolean
+}
+
+export interface ExerciseEditMuscle extends ExerciseEditReference {
+  role: 1 | 2
+}
+
+export interface ExerciseEdit {
+  id: string
+  exerciseVersion: string
+  name: string
+  description: string
+  category: ExerciseEditReference | null
+  muscles: ExerciseEditMuscle[]
+  equipment: ExerciseEditReference[]
+  canEdit: boolean
+  canDelete: boolean
+}
+
+export interface ExerciseReferencePage {
+  items: ExerciseReference[]
+  page: number
+  pageSize: number
+  totalCount: number
+}
+
+export interface ExerciseWriteInput {
+  name: string
+  description: string
+  categoryId: string | null
+  muscles: { muscleId: string; role: "Primary" | "Secondary" }[]
+  equipmentIds: string[]
+}
+
+export interface ExerciseUpdateInput extends ExerciseWriteInput {
+  expectedExerciseVersion: string
 }

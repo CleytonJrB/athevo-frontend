@@ -2,8 +2,8 @@ import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 
 import { Api } from "@/lib/api/api"
-import { ApiError } from "@/lib/api/api-error"
-import type { ExercisePage } from "@/types/exercise"
+import type { ExerciseDetails, ExercisePage } from "@/types/exercise"
+import { exerciseProxyError, readExerciseWriteBody } from "@/lib/api/exercise-proxy"
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
@@ -20,22 +20,18 @@ export async function GET(request: NextRequest) {
       search: searchParams.get("search") ?? undefined,
       source: searchParams.get("source") ?? undefined,
     })
-    return NextResponse.json(exercises)
+    return NextResponse.json(exercises, { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
-    if (error instanceof ApiError) {
-      return NextResponse.json(
-        {
-          detail: error.message,
-          title: "Não foi possível carregar os exercícios",
-          traceId: error.traceId,
-        },
-        { status: error.status },
-      )
-    }
+    return exerciseProxyError(error, "Não foi possível carregar os exercícios")
+  }
+}
 
-    return NextResponse.json(
-      { title: "Não foi possível carregar os exercícios" },
-      { status: 500 },
-    )
+export async function POST(request: Request) {
+  try {
+    const body = await readExerciseWriteBody(request)
+    const exercise = await Api.post<ExerciseDetails>("/api/exercises", body)
+    return NextResponse.json(exercise, { status: 201, headers: { "Cache-Control": "no-store", Location: `/api/exercises/${exercise.id}` } })
+  } catch (error) {
+    return exerciseProxyError(error, "Nao foi possivel cadastrar o exercicio.")
   }
 }

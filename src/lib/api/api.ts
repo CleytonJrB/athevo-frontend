@@ -110,7 +110,10 @@ class ApiClient {
     return new ApiError(
       status,
       problem?.detail ?? problem?.title ?? this.defaultMessage(status),
-      problem?.traceId
+      problem?.traceId,
+      problem?.code,
+      problem?.errors,
+      problem?.instance
     )
   }
 

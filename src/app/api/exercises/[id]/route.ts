@@ -1,11 +1,23 @@
 import { NextResponse } from "next/server"
 
 import { Api } from "@/lib/api/api"
-import { ApiError } from "@/lib/api/api-error"
 import type { ExerciseDetails } from "@/types/exercise"
+import { exerciseProxyError, readExerciseWriteBody } from "@/lib/api/exercise-proxy"
 
 interface ExerciseRouteContext {
   params: Promise<{ id: string }>
+}
+
+export async function PUT(request: Request, context: ExerciseRouteContext) {
+  const { id } = await context.params
+  if (!uuidPattern.test(id)) return NextResponse.json({ title: "Identificador invalido." }, { status: 400 })
+  try {
+    const body = await readExerciseWriteBody(request, true)
+    const exercise = await Api.put<ExerciseDetails>(`/api/exercises/${id}`, body)
+    return NextResponse.json(exercise, { headers: { "Cache-Control": "no-store" } })
+  } catch (error) {
+    return exerciseProxyError(error, "Nao foi possivel salvar o exercicio.")
+  }
 }
 
 const uuidPattern =
@@ -28,22 +40,8 @@ export async function GET(
     const exercise = await Api.get<ExerciseDetails>(`/api/exercises/${id}`, {
       languageCode: "pt-BR",
     })
-    return NextResponse.json(exercise)
+    return NextResponse.json(exercise, { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
-    if (error instanceof ApiError) {
-      return NextResponse.json(
-        {
-          detail: error.message,
-          title: "Não foi possível carregar o exercício",
-          traceId: error.traceId,
-        },
-        { status: error.status },
-      )
-    }
-
-    return NextResponse.json(
-      { title: "Não foi possível carregar o exercício" },
-      { status: 500 },
-    )
+    return exerciseProxyError(error, "Não foi possível carregar o exercício")
   }
 }

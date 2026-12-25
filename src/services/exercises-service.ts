@@ -4,9 +4,16 @@ import type {
   ExerciseDetails,
   ExerciseListParams,
   ExercisePage,
+  ExerciseEdit,
+  ExerciseReferenceKind,
+  ExerciseReferencePage,
+  ExerciseWriteInput,
+  ExerciseUpdateInput,
 } from "@/types/exercise"
 
 interface ApiProblemDetails {
+  code?: string
+  errors?: Record<string, string[]>
   detail?: string
   title?: string
 }
@@ -15,6 +22,8 @@ export class ExerciseServiceError extends Error {
   constructor(
     message: string,
     public readonly status?: number,
+    public readonly code?: string,
+    public readonly fields?: Record<string, string[]>,
   ) {
     super(message)
     this.name = "ExerciseServiceError"
@@ -27,7 +36,7 @@ function getExerciseErrorMessage(status?: number) {
   }
 
   if (status === 403) {
-    return "A biblioteca de exercícios está indisponível. Peça ao proprietário da academia para verificar o plano da Athevo."
+    return "Seu acesso a esta operação está indisponível. Confira suas permissões e o acesso à academia."
   }
 
   if (status === 404) {
@@ -80,4 +89,38 @@ export async function getExerciseDetails(id: string, signal?: AbortSignal) {
 
     throw error
   }
+}
+
+function writeError(error: unknown): never {
+  if (!isAxiosError<ApiProblemDetails>(error)) throw error
+  const status = error.response?.status
+  const problem = error.response?.data
+  const message = status === 401 || status === 403 || status === 404 || status === 429
+    ? getExerciseErrorMessage(status)
+    : problem?.detail ?? problem?.title ?? "Não foi possível confirmar a operação. Confira a biblioteca antes de tentar novamente."
+  throw new ExerciseServiceError(message, status, problem?.code, problem?.errors)
+}
+
+export async function getExerciseEdit(id: string, signal?: AbortSignal) {
+  try {
+    return (await axios.get<ExerciseEdit>(`/api/exercises/${id}/edit`, { signal })).data
+  } catch (error) { return writeError(error) }
+}
+
+export async function listExerciseReferences(kind: ExerciseReferenceKind, page: number, search: string, signal?: AbortSignal) {
+  try {
+    return (await axios.get<ExerciseReferencePage>(`/api/exercises/references/${kind}`, {
+      params: { page, pageSize: 20, search: search || undefined }, signal,
+    })).data
+  } catch (error) { return writeError(error) }
+}
+
+export async function createExercise(input: ExerciseWriteInput) {
+  try { return (await axios.post<ExerciseDetails>("/api/exercises", input)).data }
+  catch (error) { return writeError(error) }
+}
+
+export async function updateExercise(id: string, input: ExerciseUpdateInput) {
+  try { return (await axios.put<ExerciseDetails>(`/api/exercises/${id}`, input)).data }
+  catch (error) { return writeError(error) }
 }
