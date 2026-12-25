@@ -26,6 +26,7 @@ interface AsyncPaginatedSelectProps {
   loadingLabel: string
   onBlur?: () => void
   onChange: (value: string) => void
+  onOptionChange?: (value: AsyncSelectOption | null) => void
   queryKey: QueryKey
   searchAriaLabel: string
   searchPlaceholder: string
@@ -45,6 +46,7 @@ export function AsyncPaginatedSelect({
   loadingLabel,
   onBlur,
   onChange,
+  onOptionChange,
   queryKey,
   searchAriaLabel,
   searchPlaceholder,
@@ -84,13 +86,15 @@ export function AsyncPaginatedSelect({
   }
 
   function choose(option: AsyncSelectOption | null) {
+    if (!enabled) return
     onChange(option?.value ?? "")
+    onOptionChange?.(option)
     setSelected(option)
     setOpen(false)
   }
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root open={open && enabled} onOpenChange={setOpen}>
       <Popover.Trigger
         id={id}
         type="button"
@@ -110,6 +114,7 @@ export function AsyncPaginatedSelect({
               <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant" />
               <input
                 type="search"
+                maxLength={200}
                 autoComplete="off"
                 aria-label={searchAriaLabel}
                 placeholder={searchPlaceholder}
