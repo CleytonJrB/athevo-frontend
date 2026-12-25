@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 import { AuthenticatedCommonBody } from "@/components/layout/authenticated-common-body"
 
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function ExercisesPage() {
   return (
-    <AuthenticatedCommonBody>
-      <ExercisesLibrary />
+    <AuthenticatedCommonBody className="px-4 py-6 sm:px-6 lg:px-12">
+      <Suspense fallback={null}><ExercisesLibrary /></Suspense>
     </AuthenticatedCommonBody>
   )
 }

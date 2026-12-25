@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { useSession } from "next-auth/react"
+import { useSearchParams } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { DataPagination } from "@/components/ui/data-pagination"
-import { TenantRole } from "@/lib/tenant-role"
+import { useExerciseScope } from "@/hooks/use-exercise-scope"
+import { exerciseKeys, type ExerciseQueryScope } from "@/lib/exercises/exercise-query-keys"
+import { exerciseLibraryHref, exerciseLibrarySearch, readExerciseLibraryState } from "@/lib/exercises/exercise-navigation"
 import {
   ExerciseServiceError,
   listExercises,
@@ -22,29 +24,36 @@ import { ExercisesPageHeader } from "./exercises-page-header"
 const pageSize = 10
 
 export function ExercisesLibrary() {
-  const { data: session, status: sessionStatus } = useSession()
-  const [search, setSearch] = useState("")
-  const [debouncedSearch, setDebouncedSearch] = useState("")
-  const [scope, setScope] = useState<ExerciseScope>("all")
-  const [page, setPage] = useState(1)
+  const { scope, ready, scopeId } = useExerciseScope()
+  return <ExercisesLibraryBody key={scopeId} cacheScope={scope} ready={ready} />
+}
+
+function ExercisesLibraryBody({ cacheScope, ready }: { cacheScope: ExerciseQueryScope; ready: boolean }) {
+  const params = useSearchParams()
+  const initial = readExerciseLibraryState(params)
+  const [search, setSearch] = useState(initial.search)
+  const [debouncedSearch, setDebouncedSearch] = useState(initial.search)
+  const [scope, setScope] = useState<ExerciseScope>(initial.scope)
+  const [page, setPage] = useState(initial.page)
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null)
 
   useEffect(() => {
+    if (search.trim() === debouncedSearch) return
     const timeout = window.setTimeout(() => {
       setDebouncedSearch(search.trim())
       setPage(1)
     }, 300)
 
     return () => window.clearTimeout(timeout)
-  }, [search])
+  }, [search, debouncedSearch])
+
+  useEffect(() => {
+    window.history.replaceState(window.history.state, "", exerciseLibraryHref({ page, scope, search: debouncedSearch }))
+  }, [page, scope, debouncedSearch])
 
   const isCustom = scope === "all" ? undefined : scope === "custom"
   const exercisesQuery = useQuery({
-    queryKey: [
-      "exercises",
-      session?.user.tenantId,
-      { isCustom, page, pageSize, search: debouncedSearch },
-    ],
+    queryKey: exerciseKeys.list(cacheScope, { isCustom, page, pageSize, search: debouncedSearch }),
     queryFn: ({ signal }) =>
       listExercises(
         {
@@ -56,7 +65,7 @@ export function ExercisesLibrary() {
         },
         signal,
       ),
-    enabled: sessionStatus === "authenticated" && Boolean(session?.user.tenantId),
+    enabled: ready,
     placeholderData: keepPreviousData,
     meta: { skipGlobalErrorToast: true },
   })
@@ -75,16 +84,16 @@ export function ExercisesLibrary() {
 
   const exercises = exercisesQuery.data?.items ?? []
   const total = exercisesQuery.data?.totalCount ?? 0
-  const isPending = sessionStatus === "loading" || exercisesQuery.isPending
+  const isPending = !ready || exercisesQuery.isPending
   const hasActiveFilters = scope !== "all" || debouncedSearch.length > 0
   const isAccessDenied =
     exercisesQuery.error instanceof ExerciseServiceError &&
     exercisesQuery.error.status === 403
-  const isOwner = session?.user.role === TenantRole.Owner
 
   return (
     <>
-      <ExercisesPageHeader />
+      <ExercisesPageHeader canCreate={ready && exercisesQuery.data?.canCreate === true}
+        newHref={`/dashboard/exercises/new${exerciseLibrarySearch({ page, scope, search: debouncedSearch })}`} />
 
       <ExerciseFilters
         search={search}
@@ -98,16 +107,12 @@ export function ExercisesLibrary() {
           <div className="flex min-h-72 flex-col items-center justify-center rounded-lg border border-border bg-surface-glass px-6 text-center">
             <p className="font-medium text-on-surface">
               {isAccessDenied
-                ? isOwner
-                  ? "Biblioteca temporariamente bloqueada"
-                  : "Biblioteca de exercícios indisponível"
+                ? "Biblioteca de exercícios indisponível"
                 : "Não foi possível carregar os exercícios"}
             </p>
             <p className="mt-1 max-w-md text-sm text-on-surface-variant">
               {isAccessDenied
-                ? isOwner
-                  ? "O período gratuito terminou ou o plano da academia precisa ser renovado. Entre em contato com o suporte para liberar a biblioteca."
-                  : "Peça ao proprietário da academia para verificar o plano da Athevo."
+                ? "Confira suas permissões e o acesso operacional à academia."
                 : "Verifique sua conexão ou tente novamente em alguns instantes."}
             </p>
             {!isAccessDenied && (

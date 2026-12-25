@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getExerciseDetails } from "@/services/exercises-service"
+import { useExerciseScope } from "@/hooks/use-exercise-scope"
+import { exerciseKeys } from "@/lib/exercises/exercise-query-keys"
 import type { ExerciseAttribution } from "@/types/exercise"
 
 interface ExerciseDetailsSheetProps {
@@ -81,16 +83,17 @@ export function ExerciseDetailsSheet({
   onOpenChange,
   open,
 }: ExerciseDetailsSheetProps) {
+  const { scope, ready } = useExerciseScope()
   const detailsQuery = useQuery({
-    queryKey: ["exercise-details", exerciseId],
+    queryKey: exerciseKeys.detail(scope, exerciseId),
     queryFn: ({ signal }) => getExerciseDetails(exerciseId!, signal),
-    enabled: open && exerciseId !== null,
+    enabled: ready && open && exerciseId !== null,
     meta: {
       errorTitle: "Não foi possível carregar o exercício",
     },
   })
 
-  const exercise = detailsQuery.data
+  const exercise = ready ? detailsQuery.data : undefined
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
