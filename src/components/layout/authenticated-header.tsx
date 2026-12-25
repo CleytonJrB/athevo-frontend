@@ -27,6 +27,13 @@ export type AuthBreadcrumbItem = {
 }
 
 function getRouteBreadcrumbs(pathname: string): AuthBreadcrumbItem[] {
+  if (/^\/dashboard\/exercises\/[^/]+\/edit\/?$/.test(pathname)) {
+    return [
+      { label: "Athevo", href: "/dashboard" },
+      { label: "Exercícios", href: "/dashboard/exercises" },
+      { label: "Editar exercício" },
+    ]
+  }
   if (/^\/dashboard\/students\/[^/]+\/edit\/?$/.test(pathname)) {
     return [
       { label: "Athevo", href: "/dashboard" },
@@ -139,7 +146,7 @@ export function AuthenticatedHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-4">
-        <div className="relative hidden md:block">
+        <div className="relative hidden lg:block">
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-on-surface-variant" />
           <input
             type="search"
