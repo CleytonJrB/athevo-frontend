@@ -71,3 +71,11 @@ test("return navigation preserves only allowed library state, never an arbitrary
   assert.equal(exerciseLibraryHref({ ...state, page: 1 }), "/dashboard/exercises?search=Supino&scope=custom")
   assert.deepEqual(readExerciseLibraryState(new URLSearchParams("page=-1&scope=invalid")), { page: 1, search: "", scope: "all" })
 })
+
+test("reference filters survive return navigation and reject invalid IDs", () => {
+  const id = "11111111-1111-4111-8111-111111111111"
+  const query = `page=2&scope=custom&categoryId=${id}&muscleId=${id}&equipmentId=${id}`
+  const state = readExerciseLibraryState(new URLSearchParams(query))
+  assert.equal(exerciseLibraryHref(state), `/dashboard/exercises?${query}`)
+  assert.deepEqual(readExerciseLibraryState(new URLSearchParams("categoryId=invalid&muscleId=1&equipmentId=https://evil.test")), { page: 1, search: "", scope: "all" })
+})
