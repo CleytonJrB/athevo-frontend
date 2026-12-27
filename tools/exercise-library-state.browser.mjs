@@ -35,6 +35,8 @@ for (const width of [390, 768, 1440]) {
     await expect(page.getByText("Contagem indisponível", { exact: true })).toBeVisible()
     await expect(page.locator("#exercises-list [data-slot=skeleton]")).toHaveCount(0)
     await expect(page.getByRole("article")).toHaveCount(0)
+    const textColor = await page.getByRole("combobox", { name: "Filtrar por origem" }).evaluate((element) => getComputedStyle(element).color)
+    await expect(page.getByRole("searchbox", { name: "Buscar exercício por nome" })).toHaveCSS("color", textColor)
     assert.equal(calls, 1)
     await page.screenshot({ path: path.join(screenshots, `api-offline-${width}.png`), fullPage: true })
     await alert.getByRole("button", { name: "Tentar novamente", exact: true }).click()

@@ -289,6 +289,60 @@ if (phase === "core") {
   }
 }
 
+if (phase === "integrated") {
+  for (const width of [390, 768, 1440]) {
+    test(`integrated long text: create, detail, edit and delete at ${width}px`, () => withPage("Owner", async (page, actor) => {
+      const name = "W".repeat(196) + String(width).padStart(4, "0")
+      const description = "X".repeat(10000)
+      const created = await fetch("http://localhost:5195/api/exercises", {
+        method: "POST", headers: { Authorization: `Bearer ${actor.accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ name, description }),
+      })
+      assert.equal(created.status, 201)
+      const exercise = await created.json()
+      let listCalls = 0, detailCalls = 0
+      page.on("request", (request) => {
+        const route = new URL(request.url()).pathname
+        if (route === "/api/exercises") listCalls++
+        if (route === `/api/exercises/${exercise.id}`) detailCalls++
+      })
+      await page.goto(`${base}/dashboard/exercises?scope=custom&search=${name}`)
+      await expect(page.getByRole("article")).toHaveCount(1)
+      assert.equal(listCalls, 1)
+      assert.equal(detailCalls, 0)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      await page.getByRole("button", { name: "Ver exercício", exact: true }).click()
+      const sheet = page.getByRole("dialog", { name, exact: true })
+      await expect(sheet.getByText(description, { exact: true })).toBeVisible()
+      assert.equal(detailCalls, 1)
+      assert.equal(await sheet.evaluate((element) => element.scrollWidth <= element.clientWidth), true)
+      await page.screenshot({ path: path.join(screenshots, `long-detail-${width}.png`), fullPage: true })
+      await sheet.getByRole("link", { name: "Editar exercício", exact: true }).click()
+      await expect(page.getByLabel("Nome do exercício")).toHaveValue(name)
+      await expect(page.getByLabel("Descrição e orientações")).toHaveValue(description)
+      const changed = name.slice(0, -1) + "Z"
+      await page.getByLabel("Nome do exercício").fill(changed)
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      await page.screenshot({ path: path.join(screenshots, `long-form-${width}.png`), fullPage: true })
+      const saved = page.waitForResponse((response) => response.request().method() === "PUT")
+      await page.getByRole("button", { name: "Salvar alterações", exact: true }).click()
+      assert.equal((await saved).status(), 200)
+      await expect(page).toHaveURL(`${base}/dashboard/exercises?search=${name}&scope=custom`)
+      const persisted = await backend(actor, `/${exercise.id}`)
+      assert.equal(persisted.name, changed)
+      assert.equal(persisted.description, description)
+      const deleted = await page.request.delete(`${base}/api/exercises/${exercise.id}?expectedExerciseVersion=${persisted.exerciseVersion}`, {
+        headers: { Origin: base },
+      })
+      assert.equal(deleted.status(), 204)
+      const missing = await fetch(`http://localhost:5195/api/exercises/${exercise.id}`, {
+        headers: { Authorization: `Bearer ${actor.accessToken}` },
+      })
+      assert.equal(missing.status, 404)
+    }, { width, height: 1000 }))
+  }
+}
+
 if (phase === "unavailable") {
   test("unavailable references: labels retained, explicit removal required, save succeeds", () => withPage("Owner", async (page, actor) => {
     await page.goto(`${base}/dashboard/exercises/${actor.ownId}/edit`)
