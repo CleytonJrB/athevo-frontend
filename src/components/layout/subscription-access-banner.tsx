@@ -119,14 +119,14 @@ const toneIconClasses: Record<BannerTone, string> = {
 
 export function SubscriptionAccessBanner() {
   const { data: session, status: sessionStatus } = useSession()
-  const isOwner = session?.user.role === TenantRole.Owner
+  const isOwner = session?.user?.role === TenantRole.Owner
   const subscriptionQuery = useQuery({
-    queryKey: ["subscription", session?.user.tenantId, "current"],
+    queryKey: ["subscription", session?.user?.tenantId, "current"],
     queryFn: ({ signal }) => getCurrentSubscription(signal),
     enabled:
       sessionStatus === "authenticated" &&
       isOwner &&
-      Boolean(session?.user.tenantId),
+      Boolean(session?.user?.tenantId),
     meta: { skipGlobalErrorToast: true },
     staleTime: 60_000,
   })

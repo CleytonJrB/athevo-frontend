@@ -33,7 +33,7 @@ export function AcademySwitcher() {
   const { data: session, status, update } = useSession()
   const [open, setOpen] = React.useState(false)
   const [switchingId, setSwitchingId] = React.useState<string | null>(null)
-  const isStudent = session?.user.role === TenantRole.Student
+  const isStudent = session?.user?.role === TenantRole.Student
   const { data: academies = [], isPending } = useQuery({
     queryKey: academiesQueryKey,
     queryFn: ({ signal }) => listAcademies(signal),
@@ -45,12 +45,12 @@ export function AcademySwitcher() {
   })
 
   const activeAcademy =
-    academies.find((academy) => academy.id === session?.user.tenantId) ??
+    academies.find((academy) => academy.id === session?.user?.tenantId) ??
     academies.find((academy) => academy.isCurrent) ??
     createSessionAcademy(
-      session?.user.tenantId,
-      session?.user.tenantName,
-      session?.user.role,
+      session?.user?.tenantId,
+      session?.user?.tenantName,
+      session?.user?.role,
     )
 
   if ((isPending || status === "loading") && !activeAcademy) {

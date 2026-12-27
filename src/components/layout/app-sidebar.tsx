@@ -19,7 +19,7 @@ import { NavUser } from "./nav-user"
 
 export function AppSidebar({ className, ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session } = useSession()
-  const navigation = getDashboardNavigation(session?.user.role)
+  const navigation = getDashboardNavigation(session?.user?.role)
 
   return (
     <Sidebar collapsible="icon" className={cn("border-outline-variant", className)} {...props}>
