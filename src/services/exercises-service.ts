@@ -58,6 +58,7 @@ export async function listExercises(
     const response = await axios.get<ExercisePage>("/api/exercises", {
       params,
       signal,
+      timeout: 20_000,
     })
     return response.data
   } catch (error) {
@@ -122,5 +123,10 @@ export async function createExercise(input: ExerciseWriteInput) {
 
 export async function updateExercise(id: string, input: ExerciseUpdateInput) {
   try { return (await axios.put<ExerciseDetails>(`/api/exercises/${id}`, input)).data }
+  catch (error) { return writeError(error) }
+}
+
+export async function deleteExercise(id: string, expectedExerciseVersion: string) {
+  try { await axios.delete(`/api/exercises/${id}`, { params: { expectedExerciseVersion } }) }
   catch (error) { return writeError(error) }
 }

@@ -9,6 +9,7 @@ export interface ExerciseListItem {
   id: string
   isCustom: boolean
   mediaUrl: string | null
+  primaryMedia: ExerciseMedia | null
   name: string
   primaryMuscles: ExerciseReference[]
 }
