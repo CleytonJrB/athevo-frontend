@@ -39,6 +39,24 @@ npm run lint
 npm run build
 ```
 
+### Politica de validacao do frontend
+
+Decisao do usuario em 2026-12-27: nao criar, ampliar, alterar ou executar testes automatizados
+do frontend por padrao, incluindo testes unitarios, de integracao, E2E e scripts de navegador
+como Playwright. Fazer isso somente mediante solicitacao explicita do usuario.
+
+Os testes frontend existentes ficam em `tools/`, incluindo arquivos `*.test.mjs` e
+`*.browser.mjs`. A mesma politica se aplica a esses scripts, mesmo fora de uma pasta `tests/`.
+Isso nao significa que todo utilitario em `tools/` seja um teste.
+
+A validacao habitual fica em lint, verificacao de tipos, build e conferencia visual/manual,
+quando aplicaveis. Nao iniciar servidores ou infraestrutura exclusivamente para suites de
+testes frontend sem essa solicitacao. Preservar os testes existentes; esta decisao nao autoriza
+remove-los e nao altera a politica de testes do backend.
+
+Esta diretriz vale para entregas futuras e prevalece sobre recomendacoes genericas de testes
+frontend em planos anteriores. Resultados historicos desses planos devem ser preservados.
+
 ## Autenticacao
 
 O frontend usa NextAuth Credentials com sessao JWT criptografada. Login e cadastro sao processados
