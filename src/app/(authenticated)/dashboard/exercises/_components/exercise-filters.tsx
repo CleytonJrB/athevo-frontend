@@ -1,77 +1,70 @@
-import { Building2, Library, Search } from "lucide-react"
+"use client"
 
+import { useCallback } from "react"
+import { ChevronDown, FilterX, Search } from "lucide-react"
+import { AsyncPaginatedSelect } from "@/components/ui/async-paginated-select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
-import type { ExerciseScope } from "@/types/exercise"
+import { exerciseKeys, type ExerciseQueryScope } from "@/lib/exercises/exercise-query-keys"
+import { listExerciseReferences } from "@/services/exercises-service"
+import type { ExerciseScope, ExerciseReferenceKind } from "@/types/exercise"
 
-interface ExerciseFiltersProps {
-  onSearchChange: (search: string) => void
-  onScopeChange: (scope: ExerciseScope) => void
+interface Props {
   search: string
   scope: ExerciseScope
+  cacheScope: ExerciseQueryScope
+  ready: boolean
+  categoryId?: string
+  muscleId?: string
+  equipmentId?: string
+  total: number | null
+  fetching: boolean
+  hasActiveFilters: boolean
+  onSearchChange: (search: string) => void
+  onScopeChange: (scope: ExerciseScope) => void
+  onReferenceChange: (kind: ExerciseReferenceKind, value: string) => void
+  onClearFilters: () => void
 }
 
-const scopes: Array<{
-  icon?: typeof Library
-  label: string
-  value: ExerciseScope
-}> = [
-  { label: "Todos", value: "all" },
-  { icon: Library, label: "Catálogo", value: "catalog" },
-  { icon: Building2, label: "Da academia", value: "custom" },
-]
+function ReferenceFilter({ kind, label, value, scope, ready, onChange }: {
+  kind: ExerciseReferenceKind; label: string; value?: string; scope: ExerciseQueryScope; ready: boolean; onChange: Props["onReferenceChange"]
+}) {
+  const loadPage = useCallback(async (page: number, search: string, signal: AbortSignal) => {
+    const result = await listExerciseReferences(kind, page, search, signal)
+    return { items: result.items.map((item) => ({ value: item.id, label: item.name })), hasMore: result.page * result.pageSize < result.totalCount }
+  }, [kind])
+  return <div className="min-w-0 lg:col-span-2">
+    <label htmlFor={`filter-${kind}`} className="sr-only">Filtrar por {label.toLowerCase()}</label>
+    <AsyncPaginatedSelect id={`filter-${kind}`} value={value ?? ""} enabled={ready} onChange={(next) => onChange(kind, next)}
+      queryKey={exerciseKeys.references(scope, kind)} loadPage={loadPage} placeholder={`${label}...`} emptyOptionLabel={`${label}: todos`}
+      emptyResultsLabel="Nenhum resultado encontrado." loadingLabel="Carregando opções..." listAriaLabel={`Filtrar por ${label.toLowerCase()}`}
+      searchAriaLabel={`Pesquisar ${label.toLowerCase()}`} searchPlaceholder={`Pesquisar ${label.toLowerCase()}...`} selectedValueFallback={`${label} selecionado`} />
+  </div>
+}
 
-export function ExerciseFilters({
-  onSearchChange,
-  onScopeChange,
-  search,
-  scope,
-}: ExerciseFiltersProps) {
-  return (
-    <div className="mb-6 flex flex-wrap items-center gap-4">
-      <label className="relative min-w-64 flex-1 md:max-w-md">
+export function ExerciseFilters(props: Props) {
+  return <section aria-label="Filtros de exercícios" className="mb-5 space-y-3 rounded-lg border border-outline-variant bg-surface-container-low p-3 sm:p-4">
+    <div className="grid grid-cols-1 items-center gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+      <label className="relative min-w-0 lg:col-span-4">
         <span className="sr-only">Buscar exercício por nome</span>
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 z-10 size-5 -translate-y-1/2 text-on-surface-variant"
-        />
-        <Input
-          type="search"
-          value={search}
-          onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Buscar exercício por nome..."
-          className="h-10 border-border bg-card pr-4 pl-10 text-sm text-on-surface shadow-none placeholder:text-on-surface-variant focus-visible:border-primary-container focus-visible:ring-primary-container/20"
-        />
+        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-on-surface-variant" />
+        <Input type="search" maxLength={200} value={props.search} onChange={(event) => props.onSearchChange(event.target.value)} placeholder="Buscar por nome..."
+          className="h-10 border-outline-variant bg-surface-container pr-3 pl-9 text-sm shadow-none" />
       </label>
-
-      <div
-        className="flex max-w-full gap-1 overflow-x-auto rounded-md border border-border bg-card p-1"
-        aria-label="Filtrar por origem do exercício"
-      >
-        {scopes.map(({ icon: Icon, label, value }) => {
-          const isActive = scope === value
-
-          return (
-            <Button
-              key={value}
-              type="button"
-              variant="ghost"
-              aria-pressed={isActive}
-              onClick={() => onScopeChange(value)}
-              className={cn(
-                "h-8 rounded px-3 text-xs whitespace-nowrap",
-                isActive
-                  ? "bg-surface-container-high font-semibold text-primary-container hover:bg-surface-container-high"
-                  : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
-              )}
-            >
-              {Icon && <Icon aria-hidden="true" />}
-              {label}
-            </Button>
-          )
-        })}
+      <div className="relative min-w-0 lg:col-span-2">
+        <select aria-label="Filtrar por origem" value={props.scope} onChange={(event) => props.onScopeChange(event.target.value as ExerciseScope)}
+          className="h-10 w-full appearance-none rounded-md border border-outline-variant bg-surface-container pr-8 pl-3 text-sm text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container/30">
+          <option value="all">Origem: Todos</option><option value="catalog">Catálogo</option><option value="custom">Da academia</option>
+        </select>
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-on-surface-variant" />
       </div>
+      <ReferenceFilter kind="categories" label="Categoria" value={props.categoryId} scope={props.cacheScope} ready={props.ready} onChange={props.onReferenceChange} />
+      <ReferenceFilter kind="muscles" label="Músculo" value={props.muscleId} scope={props.cacheScope} ready={props.ready} onChange={props.onReferenceChange} />
+      <ReferenceFilter kind="equipment" label="Equipamento" value={props.equipmentId} scope={props.cacheScope} ready={props.ready} onChange={props.onReferenceChange} />
     </div>
-  )
+    <div className="flex min-h-7 flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs text-on-surface-variant">
+      <p role="status">{props.fetching ? "Atualizando resultados..." : props.total === null ? "Contagem indisponível" : `${props.total} ${props.total === 1 ? "exercício encontrado" : "exercícios encontrados"}`}</p>
+      {props.hasActiveFilters && <Button type="button" size="xs" variant="ghost" className="text-primary-container" onClick={props.onClearFilters}><FilterX />Limpar filtros</Button>}
+    </div>
+  </section>
 }

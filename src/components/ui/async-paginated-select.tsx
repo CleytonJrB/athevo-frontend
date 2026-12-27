@@ -27,6 +27,7 @@ interface AsyncPaginatedSelectProps {
   onBlur?: () => void
   onChange: (value: string) => void
   onOptionChange?: (value: AsyncSelectOption | null) => void
+  placeholder?: string
   queryKey: QueryKey
   searchAriaLabel: string
   searchPlaceholder: string
@@ -47,6 +48,7 @@ export function AsyncPaginatedSelect({
   onBlur,
   onChange,
   onOptionChange,
+  placeholder,
   queryKey,
   searchAriaLabel,
   searchPlaceholder,
@@ -104,7 +106,7 @@ export function AsyncPaginatedSelect({
         onBlur={onBlur}
         className="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-outline-variant bg-surface-container px-3 text-left text-sm text-on-surface outline-none focus-visible:border-primary-container focus-visible:ring-2 focus-visible:ring-primary-container/20 aria-invalid:border-destructive"
       >
-        <span className="truncate">{value ? selectedLabel : emptyOptionLabel}</span>
+        <span className="truncate">{value ? selectedLabel : placeholder ?? emptyOptionLabel}</span>
         <ChevronDown className="size-4 shrink-0 text-on-surface-variant" />
       </Popover.Trigger>
       <Popover.Portal>

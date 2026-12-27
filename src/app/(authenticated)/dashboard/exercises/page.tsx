@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ExercisesPage() {
   return (
-    <AuthenticatedCommonBody className="px-4 py-6 sm:px-6 lg:px-12">
+    <AuthenticatedCommonBody className="gap-0 px-4 py-6 sm:px-6 lg:px-12">
       <Suspense fallback={null}><ExercisesLibrary /></Suspense>
     </AuthenticatedCommonBody>
   )

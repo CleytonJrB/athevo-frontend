@@ -14,15 +14,15 @@ export function ExerciseEmptyList({
   const Icon = filtered ? SearchX : Dumbbell
 
   return (
-    <div className="flex min-h-72 flex-col items-center justify-center rounded-lg border border-dashed border-outline-variant bg-surface-glass px-6 text-center">
-      <Icon aria-hidden="true" className="mb-4 size-10 text-on-surface-variant" />
-      <h2 className="text-lg font-semibold text-on-surface">
-        {filtered ? "Nenhum exercício encontrado" : "Biblioteca sem exercícios"}
+    <div role="status" className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-8 text-center">
+      <Icon aria-hidden="true" className="size-6 text-on-surface-variant" />
+      <h2 className="text-base font-semibold text-on-surface">
+        {filtered ? "Nenhum resultado para os filtros aplicados" : "Nenhum exercício cadastrado"}
       </h2>
       <p className="mt-1 text-sm text-on-surface-variant">
         {filtered
-          ? "Tente buscar outro nome ou alterar o filtro de origem."
-          : "Cadastre um exercício da academia para começar sua biblioteca."}
+          ? "Ajuste os termos da busca ou limpe os filtros para ver todos os exercícios."
+          : "A biblioteca ainda não possui exercícios disponíveis."}
       </p>
 
       {filtered && (

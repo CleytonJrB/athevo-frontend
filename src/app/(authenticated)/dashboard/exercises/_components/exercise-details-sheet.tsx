@@ -1,211 +1,101 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { AlertTriangle, ExternalLink, ShieldCheck } from "lucide-react"
-
+import { Pencil, RefreshCw, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getExerciseDetails } from "@/services/exercises-service"
 import { useExerciseScope } from "@/hooks/use-exercise-scope"
 import { exerciseKeys } from "@/lib/exercises/exercise-query-keys"
-import type { ExerciseAttribution } from "@/types/exercise"
+import { exerciseLibrarySearch, type ExerciseLibraryState } from "@/lib/exercises/exercise-navigation"
+import { getExerciseDetails, ExerciseServiceError } from "@/services/exercises-service"
+import type { ExerciseReference } from "@/types/exercise"
+import { ExerciseAttributionView } from "./exercise-attribution"
+import { ExerciseDeleteDialog } from "./exercise-delete-dialog"
+import { ExerciseMediaGallery } from "./exercise-media-gallery"
 
-interface ExerciseDetailsSheetProps {
+interface Props {
   exerciseId: string | null
-  onOpenChange: (open: boolean) => void
   open: boolean
+  onOpenChange: (open: boolean) => void
+  libraryState: ExerciseLibraryState
+  onDeleted: () => void
 }
 
-function Attribution({ attribution }: { attribution: ExerciseAttribution }) {
-  return (
-    <div className="space-y-2 border-l-2 border-primary-container/40 pl-3 text-xs text-on-surface-variant">
-      <p className="font-medium text-on-surface">
-        {attribution.title ?? "Conteúdo sem título informado"}
-      </p>
-      <p>
-        Autor: {attribution.author ?? "não informado pela fonte"}
-      </p>
-      <div className="flex flex-wrap gap-x-3 gap-y-1">
-        {attribution.objectUrl && (
-          <a
-            href={attribution.objectUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-primary-container hover:underline"
-          >
-            Origem <ExternalLink aria-hidden="true" className="size-3" />
-          </a>
-        )}
-        {attribution.authorUrl && (
-          <a
-            href={attribution.authorUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-primary-container hover:underline"
-          >
-            Perfil do autor <ExternalLink aria-hidden="true" className="size-3" />
-          </a>
-        )}
-        {attribution.licenseUrl ? (
-          <a
-            href={attribution.licenseUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-primary-container hover:underline"
-          >
-            {attribution.license} <ExternalLink aria-hidden="true" className="size-3" />
-          </a>
-        ) : (
-          <span>{attribution.license}</span>
-        )}
-      </div>
-      {attribution.isModified && (
-        <p className="flex items-start gap-2 text-primary-container">
-          <AlertTriangle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-          Alterado pela Athevo: {attribution.modificationNotice}
-        </p>
-      )}
-    </div>
-  )
+function ReferenceGroup({ title, items }: { title: string; items: ExerciseReference[] }) {
+  return <section className="min-w-0 space-y-2">
+    <h3 className="text-xs font-semibold uppercase text-on-surface-variant">{title}</h3>
+    {items.length ? <ul className="flex flex-wrap gap-2">{items.map((item) => <li key={item.id} className="max-w-full break-words rounded border border-border bg-surface-container px-2 py-1 text-xs">{item.name}</li>)}</ul>
+      : <p className="text-sm text-on-surface-variant">Não informados.</p>}
+  </section>
 }
 
-export function ExerciseDetailsSheet({
-  exerciseId,
-  onOpenChange,
-  open,
-}: ExerciseDetailsSheetProps) {
+export function ExerciseDetailsSheet(props: Props) {
+  const { scopeId } = useExerciseScope()
+  return <ExerciseDetailsBody key={`${scopeId}:${props.exerciseId}`} {...props} />
+}
+
+function ExerciseDetailsBody({ exerciseId, open, onOpenChange, libraryState, onDeleted }: Props) {
   const { scope, ready } = useExerciseScope()
-  const detailsQuery = useQuery({
+  const query = useQuery({
     queryKey: exerciseKeys.detail(scope, exerciseId),
     queryFn: ({ signal }) => getExerciseDetails(exerciseId!, signal),
     enabled: ready && open && exerciseId !== null,
-    meta: {
-      errorTitle: "Não foi possível carregar o exercício",
-    },
+    retry: false,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    meta: { skipGlobalErrorToast: true },
   })
+  const exercise = ready && !query.isError ? query.data : undefined
+  const writable = exercise?.isCustom && !exercise.isGlobal && !query.isFetching
+  const errorStatus = query.error instanceof ExerciseServiceError ? query.error.status : undefined
 
-  const exercise = ready ? detailsQuery.data : undefined
-
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full overflow-y-auto border-border sm:max-w-xl">
-        <SheetHeader className="border-b border-border pr-12">
-          <SheetTitle>{exercise?.name ?? "Detalhes do exercício"}</SheetTitle>
-          <SheetDescription>
-            Informações, mídia, origem e licenças do conteúdo.
-          </SheetDescription>
-        </SheetHeader>
-
-        {detailsQuery.isPending ? (
-          <div className="space-y-4 p-5">
-            <Skeleton className="h-52 w-full" />
-            <Skeleton className="h-6 w-2/3" />
-            <Skeleton className="h-20 w-full" />
-          </div>
-        ) : detailsQuery.isError || !exercise ? (
-          <div className="flex min-h-64 flex-col items-center justify-center p-6 text-center">
-            <p className="font-medium text-on-surface">Detalhes indisponíveis</p>
-            <Button
-              type="button"
-              variant="outline"
-              className="mt-4"
-              onClick={() => detailsQuery.refetch()}
-            >
-              Tentar novamente
-            </Button>
-          </div>
-        ) : (
-          <div className="space-y-7 p-5">
-            <section>
-              <h3 className="text-xs font-semibold uppercase text-on-surface-variant">
-                Descrição
-              </h3>
-              <p className="mt-2 whitespace-pre-line leading-6 text-on-surface">
-                {exercise.description || "Descrição não informada."}
-              </p>
+  return <Sheet open={open} onOpenChange={onOpenChange}>
+    <SheetContent className="gap-0 overflow-hidden border-border data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
+      <SheetHeader className="shrink-0 border-b border-border pr-12">
+        <SheetTitle className="break-words text-xl">{exercise?.name ?? "Detalhes do exercício"}</SheetTitle>
+        <SheetDescription>Informações, mídia, origem e licenças do conteúdo.</SheetDescription>
+      </SheetHeader>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
+        {!ready || query.isPending ? <div className="space-y-4" aria-label="Carregando exercício"><Skeleton className="aspect-video w-full" /><Skeleton className="h-6 w-2/3" /><Skeleton className="h-20 w-full" /></div>
+          : !exercise ? <div role="alert" className="flex min-h-64 flex-col items-center justify-center text-center">
+            <p className="font-medium">{errorStatus === 404 ? "Exercício não encontrado" : "Detalhes indisponíveis"}</p>
+            <p className="mt-2 text-sm text-on-surface-variant">{query.error instanceof Error ? query.error.message : "Não foi possível carregar este exercício."}</p>
+            <Button type="button" variant="outline" disabled={query.isFetching} className="mt-4" onClick={() => void query.refetch()}><RefreshCw className={query.isFetching ? "animate-spin" : ""} />Tentar novamente</Button>
+          </div> : <div className="space-y-6">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded border border-border bg-surface-container px-2 py-1">{exercise.isCustom ? "Da academia" : "Catálogo · Somente leitura"}</span>
+              <span className="break-words text-on-surface-variant">{exercise.category?.name || "Sem categoria"}</span>
+            </div>
+            {writable && <div className="flex flex-wrap gap-2">
+              {exercise.canEdit && <Button href={`/dashboard/exercises/${exercise.id}/edit${exerciseLibrarySearch(libraryState)}`} variant="outline"><Pencil />Editar exercício</Button>}
+              {exercise.canDelete && <ExerciseDeleteDialog key={`${exercise.id}:${exercise.exerciseVersion}`} exercise={exercise} scope={scope} onDeleted={onDeleted} onReload={() => void query.refetch()} />}
+            </div>}
+            <ExerciseMediaGallery key={`${exercise.id}:${exercise.media.map((item) => item.id).join(",")}`} media={exercise.media} name={exercise.name} />
+            <div className="grid gap-5 border-y border-border py-5 sm:grid-cols-2">
+              <ReferenceGroup title="Músculos principais" items={exercise.muscles.filter((item) => item.role === 1)} />
+              <ReferenceGroup title="Músculos secundários" items={exercise.muscles.filter((item) => item.role === 2)} />
+            </div>
+            <ReferenceGroup title="Equipamentos" items={exercise.equipment} />
+            <section className="space-y-2">
+              <h3 className="font-semibold">Descrição e orientações</h3>
+              <p className="whitespace-pre-line break-words leading-6">{exercise.description || "Descrição não informada."}</p>
             </section>
-
-            {exercise.attribution && (
-              <section>
-                <h3 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase text-on-surface-variant">
-                  <ShieldCheck aria-hidden="true" className="size-4" />
-                  Crédito do conteúdo exibido
-                </h3>
-                <Attribution attribution={exercise.attribution} />
-              </section>
-            )}
-
-            {exercise.media.map((media) => (
-              <figure key={media.id} className="space-y-3">
-                {media.type === 3 ? (
-                  <video
-                    controls
-                    preload="metadata"
-                    className="aspect-video w-full rounded-md border border-border bg-black"
-                  >
-                    <source src={media.url} />
-                  </video>
-                ) : (
-                  <div className="relative aspect-video overflow-hidden rounded-md border border-border bg-surface">
-                    <Image
-                      src={media.url}
-                      alt={media.attribution?.title ?? exercise.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 576px"
-                      className="object-contain"
-                    />
-                  </div>
-                )}
-                {media.attribution && (
-                  <figcaption>
-                    <Attribution attribution={media.attribution} />
-                  </figcaption>
-                )}
-              </figure>
-            ))}
-
-            {exercise.translations.length > 0 && (
-              <section>
-                <h3 className="mb-3 text-xs font-semibold uppercase text-on-surface-variant">
-                  Traduções e licenças
-                </h3>
-                <div className="space-y-4">
-                  {exercise.translations.map((translation) => (
-                    <div key={translation.languageCode}>
-                      <p className="mb-2 font-medium text-on-surface">
-                        {translation.languageCode} · {translation.name}
-                      </p>
-                      {translation.attribution && (
-                        <Attribution attribution={translation.attribution} />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <p className="border-t border-border pt-5 text-xs text-on-surface-variant">
-              Consulte a página pública de{" "}
-              <Link
-                href="/fontes-e-licencas"
-                className="text-primary-container hover:underline"
-              >
-                Fontes e licenças
-              </Link>
-              .
-            </p>
-          </div>
-        )}
-      </SheetContent>
-    </Sheet>
-  )
+            <section className="space-y-4 border-t border-border pt-5">
+              <h3 className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-4 text-primary-container" />Origem, créditos e licenças</h3>
+              <p className="break-words text-xs text-on-surface-variant">Fonte: {exercise.source || (exercise.isCustom ? "Academia" : "Não informada.")}</p>
+              {exercise.sourceAttribution && <p className="whitespace-pre-line break-words text-xs text-on-surface-variant">{exercise.sourceAttribution}</p>}
+              {exercise.attribution && <ExerciseAttributionView attribution={exercise.attribution} />}
+              {exercise.translations.map((translation) => <div key={translation.languageCode} className="space-y-2 border-l-2 border-border pl-3">
+                <h4 className="break-words text-sm font-medium">{translation.languageCode} · {translation.name}</h4>
+                {translation.attribution && <ExerciseAttributionView attribution={translation.attribution} />}
+              </div>)}
+              <Link href="/fontes-e-licencas" className="inline-block text-xs text-primary-container hover:underline">Fontes e licenças</Link>
+            </section>
+          </div>}
+      </div>
+    </SheetContent>
+  </Sheet>
 }
