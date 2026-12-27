@@ -49,7 +49,7 @@ export function ExerciseFilters(props: Props) {
         <span className="sr-only">Buscar exercício por nome</span>
         <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-on-surface-variant" />
         <Input type="search" maxLength={200} value={props.search} onChange={(event) => props.onSearchChange(event.target.value)} placeholder="Buscar por nome..."
-          className="h-10 border-outline-variant bg-surface-container pr-3 pl-9 text-sm shadow-none" />
+          className="h-10 border-outline-variant bg-surface-container pr-3 pl-9 text-sm text-on-surface shadow-none placeholder:text-on-surface-variant" />
       </label>
       <div className="relative min-w-0 lg:col-span-2">
         <select aria-label="Filtrar por origem" value={props.scope} onChange={(event) => props.onScopeChange(event.target.value as ExerciseScope)}
