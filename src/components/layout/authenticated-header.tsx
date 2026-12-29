@@ -1,8 +1,8 @@
 "use client"
 
-import { Fragment, type ComponentProps } from "react"
+import { Fragment, Suspense, type ComponentProps } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { Bell, Search } from "lucide-react"
 
 import {
@@ -20,6 +20,7 @@ import {
   implementedDashboardRoutes,
 } from "@/config/dashboard-navigation"
 import { cn } from "@/lib/utils"
+import { readWorkoutState, workoutLibraryHref } from "@/lib/workouts/workout-navigation"
 
 export type AuthBreadcrumbItem = {
   label: string
@@ -27,6 +28,14 @@ export type AuthBreadcrumbItem = {
 }
 
 function getRouteBreadcrumbs(pathname: string): AuthBreadcrumbItem[] {
+  if (/^\/dashboard\/workouts\/(templates\/)?[0-9a-f-]{36}\/?$/i.test(pathname)) {
+    return [
+      { label: "Athevo", href: "/dashboard" },
+      { label: "Treinos", href: "/dashboard/workouts" },
+      ...(pathname.includes("/templates/") ? [{ label: "Templates", href: "/dashboard/workouts?view=templates" }] : []),
+      { label: pathname.includes("/templates/") ? "Detalhes do Template" : "Detalhes da ficha" },
+    ]
+  }
   if (/^\/dashboard\/exercises\/[^/]+\/edit\/?$/.test(pathname)) {
     return [
       { label: "Athevo", href: "/dashboard" },
@@ -75,6 +84,39 @@ function getRouteBreadcrumbs(pathname: string): AuthBreadcrumbItem[] {
   ]
 }
 
+function BreadcrumbTrail({ items }: { items: AuthBreadcrumbItem[] }) {
+  return <Breadcrumb aria-label="Caminho de navegação" className="min-w-0">
+    <BreadcrumbList className="flex-nowrap gap-2 text-xs font-medium text-on-surface-variant">
+      {items.map((item, index) => {
+        const current = index === items.length - 1
+        return <Fragment key={`${item.href ?? item.label}-${index}`}>
+          {index > 0 && <BreadcrumbSeparator className="hidden shrink-0 sm:block" />}
+          <BreadcrumbItem className={cn("min-w-0", !current && "hidden sm:inline-flex")}>
+            {current ? <BreadcrumbPage className="truncate font-semibold text-primary-container" title={item.label}>{item.label}</BreadcrumbPage>
+              : item.href ? <BreadcrumbLink render={<Link href={item.href} />} className="truncate hover:text-primary-container" title={item.label}>{item.label}</BreadcrumbLink>
+              : <span className="truncate" title={item.label}>{item.label}</span>}
+          </BreadcrumbItem>
+        </Fragment>
+      })}
+    </BreadcrumbList>
+  </Breadcrumb>
+}
+
+function WorkoutBreadcrumbs({ pathname }: { pathname: string }) {
+  const params = useSearchParams()
+  const state = readWorkoutState(params)
+  const items: AuthBreadcrumbItem[] = [
+    { label: "Athevo", href: "/dashboard" },
+    { label: "Treinos", href: workoutLibraryHref({ ...state, view: "workouts" }) },
+  ]
+  if (pathname === "/dashboard/workouts") {
+    if (state.view === "templates") items.push({ label: "Templates" })
+  } else if (pathname.includes("/templates/")) {
+    items.push({ label: "Templates", href: workoutLibraryHref({ ...state, view: "templates" }) }, { label: "Detalhes do Template" })
+  } else items.push({ label: "Detalhes da ficha" })
+  return <BreadcrumbTrail items={items} />
+}
+
 export interface AuthenticatedHeaderProps {
   /** Ancestors may have links; the final item always represents the current page. */
   breadcrumbs?: [AuthBreadcrumbItem, ...AuthBreadcrumbItem[]]
@@ -106,43 +148,9 @@ export function AuthenticatedHeader({
           aria-label="Alternar menu lateral"
           className="-ml-2 shrink-0 text-on-surface-variant hover:bg-surface-container-high hover:text-primary-container"
         />
-        <Breadcrumb aria-label="Caminho de navegação" className="min-w-0">
-          <BreadcrumbList className="flex-nowrap gap-2 text-xs font-medium tracking-[0.02em] text-on-surface-variant">
-            {items.map((item, index) => {
-              const isCurrentPage = index === items.length - 1
-
-              return (
-                <Fragment key={`${item.href ?? item.label}-${index}`}>
-                  {index > 0 && (
-                    <BreadcrumbSeparator className="hidden shrink-0 sm:block" />
-                  )}
-                  <BreadcrumbItem
-                    className={cn(
-                      "min-w-0",
-                      !isCurrentPage && "hidden sm:inline-flex",
-                    )}
-                  >
-                    {isCurrentPage ? (
-                      <BreadcrumbPage className="truncate font-semibold text-primary-container" title={item.label}>
-                        {item.label}
-                      </BreadcrumbPage>
-                    ) : item.href ? (
-                      <BreadcrumbLink
-                        render={<Link href={item.href} />}
-                        className="truncate hover:text-primary-container"
-                        title={item.label}
-                      >
-                        {item.label}
-                      </BreadcrumbLink>
-                    ) : (
-                      <span className="truncate" title={item.label}>{item.label}</span>
-                    )}
-                  </BreadcrumbItem>
-                </Fragment>
-              )
-            })}
-          </BreadcrumbList>
-        </Breadcrumb>
+        {!breadcrumbs && (pathname === "/dashboard/workouts" || /^\/dashboard\/workouts\/(templates\/)?[0-9a-f-]{36}\/?$/i.test(pathname))
+          ? <Suspense fallback={<BreadcrumbTrail items={items} />}><WorkoutBreadcrumbs pathname={pathname} /></Suspense>
+          : <BreadcrumbTrail items={items} />}
       </div>
 
       <div className="flex shrink-0 items-center gap-4">

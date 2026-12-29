@@ -100,6 +100,7 @@ export const dashboardNavigation: DashboardMenuGroup[] = [
         name: "Treinos",
         url: "/dashboard/workouts",
         icon: Dumbbell,
+        implemented: true,
         roles: [...managerRoles, TenantRole.Instructor],
       },
       {
@@ -245,6 +246,7 @@ export const dashboardRouteLabels: Readonly<Record<string, string>> = {
     ),
   ),
   ...dashboardChildRouteLabels,
+  "/dashboard/workouts": "Treinos",
 }
 
 export const implementedDashboardRoutes = new Set(

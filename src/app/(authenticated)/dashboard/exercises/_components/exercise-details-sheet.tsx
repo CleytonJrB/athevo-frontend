@@ -16,6 +16,7 @@ import { ExerciseDeleteDialog } from "./exercise-delete-dialog"
 import { ExerciseMediaGallery } from "./exercise-media-gallery"
 
 interface Props {
+  readOnly?: boolean
   exerciseId: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -36,7 +37,7 @@ export function ExerciseDetailsSheet(props: Props) {
   return <ExerciseDetailsBody key={`${scopeId}:${props.exerciseId}`} {...props} />
 }
 
-function ExerciseDetailsBody({ exerciseId, open, onOpenChange, libraryState, onDeleted }: Props) {
+function ExerciseDetailsBody({ exerciseId, open, onOpenChange, libraryState, onDeleted, readOnly = false }: Props) {
   const { scope, ready } = useExerciseScope()
   const query = useQuery({
     queryKey: exerciseKeys.detail(scope, exerciseId),
@@ -48,8 +49,8 @@ function ExerciseDetailsBody({ exerciseId, open, onOpenChange, libraryState, onD
     refetchOnReconnect: false,
     meta: { skipGlobalErrorToast: true },
   })
-  const exercise = ready && !query.isError ? query.data : undefined
-  const writable = exercise?.isCustom && !exercise.isGlobal && !query.isFetching
+  const exercise = ready && !query.isError && (!readOnly || !query.isFetching && query.fetchStatus !== "paused") ? query.data : undefined
+  const writable = !readOnly && exercise?.isCustom && !exercise.isGlobal && !query.isFetching
   const errorStatus = query.error instanceof ExerciseServiceError ? query.error.status : undefined
 
   return <Sheet open={open} onOpenChange={onOpenChange}>
@@ -59,7 +60,7 @@ function ExerciseDetailsBody({ exerciseId, open, onOpenChange, libraryState, onD
         <SheetDescription>Informações, mídia, origem e licenças do conteúdo.</SheetDescription>
       </SheetHeader>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
-        {!ready || query.isPending ? <div className="space-y-4" aria-label="Carregando exercício"><Skeleton className="aspect-video w-full" /><Skeleton className="h-6 w-2/3" /><Skeleton className="h-20 w-full" /></div>
+        {!ready || (query.isPending && query.fetchStatus !== "paused") || (readOnly && query.isFetching) ? <div className="space-y-4" aria-label="Carregando exercício"><Skeleton className="aspect-video w-full" /><Skeleton className="h-6 w-2/3" /><Skeleton className="h-20 w-full" /></div>
           : !exercise ? <div role="alert" className="flex min-h-64 flex-col items-center justify-center text-center">
             <p className="font-medium">{errorStatus === 404 ? "Exercício não encontrado" : "Detalhes indisponíveis"}</p>
             <p className="mt-2 text-sm text-on-surface-variant">{query.error instanceof Error ? query.error.message : "Não foi possível carregar este exercício."}</p>
