@@ -194,6 +194,7 @@ export const studentDashboardNavigation: DashboardMenuGroup[] = [
         name: "Meus Treinos",
         url: "/dashboard/workouts",
         icon: Activity,
+        implemented: true,
         roles: [TenantRole.Student],
       },
       {

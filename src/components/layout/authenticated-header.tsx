@@ -3,6 +3,7 @@
 import { Fragment, Suspense, type ComponentProps } from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
+import { useSession } from "next-auth/react"
 import { Bell, Search } from "lucide-react"
 
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/config/dashboard-navigation"
 import { cn } from "@/lib/utils"
 import { readWorkoutState, workoutLibraryHref } from "@/lib/workouts/workout-navigation"
+import { TenantRole } from "@/lib/tenant-role"
 
 export type AuthBreadcrumbItem = {
   label: string
@@ -105,7 +107,13 @@ function BreadcrumbTrail({ items }: { items: AuthBreadcrumbItem[] }) {
 
 function WorkoutBreadcrumbs({ pathname }: { pathname: string }) {
   const params = useSearchParams()
+  const { data: session } = useSession()
   const state = readWorkoutState(params)
+  if (session?.user.role === TenantRole.Student) return <BreadcrumbTrail items={[
+    { label: "Athevo", href: "/dashboard" },
+    { label: "Meus Treinos", href: `/dashboard/workouts${state.page > 1 ? `?page=${state.page}` : ""}` },
+    ...(pathname === "/dashboard/workouts" ? [] : [{ label: "Detalhes do treino" }]),
+  ]} />
   const items: AuthBreadcrumbItem[] = [
     { label: "Athevo", href: "/dashboard" },
     { label: "Treinos", href: workoutLibraryHref({ ...state, view: "workouts" }) },
