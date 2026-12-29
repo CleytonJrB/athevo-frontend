@@ -96,6 +96,8 @@ export function AsyncPaginatedSelect({
   }
 
   return (
+    // Portal focus guards must not become siblings in the parent's spacing layout.
+    <div className="min-w-0">
     <Popover.Root open={open && enabled} onOpenChange={setOpen}>
       <Popover.Trigger
         id={id}
@@ -149,5 +151,6 @@ export function AsyncPaginatedSelect({
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+    </div>
   )
 }
