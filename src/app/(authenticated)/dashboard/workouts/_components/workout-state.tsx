@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useWorkoutScope } from "@/hooks/use-workout-scope"
 import { WorkoutServiceError } from "@/services/workouts-service"
 import type { WorkoutStatus, WorkoutValidity } from "@/types/workout"
+import { TenantRole } from "@/lib/tenant-role"
 
 export function WorkoutLoading({ variant = "page" }: { variant?: "page" | "list" | "templates" }) {
   if (variant === "list") return <div className="space-y-2" role="status" aria-label="Carregando treinos">
@@ -36,15 +37,17 @@ export function WorkoutMessage({ title, description, children, error = false, of
   </div>
 }
 export function WorkoutError({ error, paused, onRetry, retrying = false, resource = "detail", backHref }: {
-  error?: unknown; paused?: boolean; onRetry: () => void; retrying?: boolean; resource?: "workouts" | "templates" | "detail"; backHref?: string
+  error?: unknown; paused?: boolean; onRetry: () => void; retrying?: boolean; resource?: "workouts" | "own" | "own-detail" | "templates" | "detail"; backHref?: string
 }) {
   const status = error instanceof WorkoutServiceError ? error.status : undefined
   const denied = status === 403 || status === 401
-  const missingDetail = status === 404 && resource === "detail"
+  const missingDetail = status === 404 && (resource === "detail" || resource === "own-detail")
   const Icon = paused ? WifiOff : status === 401 ? Clock3 : status === 403 ? ShieldAlert : status === 429 ? Gauge : missingDetail ? FileQuestion : status === 409 ? RefreshCw : AlertTriangle
   const title = paused ? "Você está offline" : status === 401 ? "Sessão expirada" : status === 403 ? "Acesso negado" : status === 429 ? "Limite de requisições atingido"
-    : status === 409 ? "Conflito de versão" : missingDetail ? "Registro não encontrado" : resource === "templates" ? "Erro ao carregar Templates" : resource === "workouts" ? "Erro ao carregar treinos" : "Erro ao carregar detalhes"
+    : status === 409 ? "Conflito de versão" : missingDetail ? "Registro não encontrado" : resource === "templates" ? "Erro ao carregar Templates" : resource === "own" ? "Erro ao carregar seus treinos" : resource === "workouts" ? "Erro ao carregar treinos" : "Erro ao carregar detalhes"
   const description = paused ? "Verifique sua conexão com a internet e tente novamente."
+    : status === 404 && resource === "own" ? "Seus treinos não estão disponíveis no momento. Tente novamente mais tarde."
+    : missingDetail && resource === "own-detail" ? "Este treino não está disponível para você nesta academia."
     : status === 404 && !missingDetail ? "A listagem não está disponível no serviço. Confira se a API está atualizada e tente novamente. Isso não significa que não existam registros cadastrados."
     : missingDetail ? "O item solicitado não existe, foi removido ou não está disponível no seu escopo."
     : error instanceof Error ? error.message : "Não foi possível buscar os dados. Verifique a disponibilidade do serviço e tente novamente."
@@ -54,20 +57,21 @@ export function WorkoutError({ error, paused, onRetry, retrying = false, resourc
       : !denied && <Button type="button" disabled={retrying || paused} onClick={onRetry}><RefreshCw className={retrying ? "animate-spin" : ""} />{retrying ? "Tentando novamente..." : "Tentar novamente"}</Button>}
   </WorkoutMessage>
 }
-export function WorkoutGate({ children }: { children: ReactNode }) {
+export function WorkoutGate({ children, ownStudent = false }: { children: ReactNode; ownStudent?: boolean }) {
   const { loading, authenticated, allowed, sessionExpired, scope: { tenantId, userId, role } } = useWorkoutScope()
   const client = useQueryClient()
+  const permitted = ownStudent ? role === TenantRole.Student : allowed
   useEffect(() => {
-    if (!authenticated || !allowed) return
+    if (!authenticated || !permitted) return
     // Do not retain this module's cache across logout, workspace changes or leaving the module.
     return () => client.removeQueries({ queryKey: ["workouts", tenantId, userId, role], type: "inactive" })
-  }, [authenticated, allowed, client, tenantId, userId, role])
+  }, [authenticated, permitted, client, tenantId, userId, role])
   if (loading) return <WorkoutLoading />
   if (sessionExpired) return <WorkoutMessage error icon={Clock3} title="Sessão expirada" description="Faça login novamente para continuar."><Button href="/login">Fazer login</Button></WorkoutMessage>
   if (!authenticated) return <WorkoutMessage error title="Não foi possível validar seu acesso" description="Confira a disponibilidade do serviço e a sua sessão antes de continuar.">
     <Button type="button" variant="outline" onClick={() => window.location.reload()}><RefreshCw />Recarregar</Button><Button href="/login" variant="outline">Entrar novamente</Button>
   </WorkoutMessage>
-  if (!allowed) return <WorkoutMessage error icon={ShieldAlert} title="Acesso negado" description="Seu perfil atual não possui permissão para acessar ou gerenciar fichas de treino nesta área.">
+  if (!permitted) return <WorkoutMessage error icon={ShieldAlert} title="Acesso negado" description="Seu perfil atual não possui permissão para acessar esta área de treinos.">
     <Button href="/dashboard" variant="outline">Voltar para Visão Geral</Button>
   </WorkoutMessage>
   return children

@@ -14,10 +14,10 @@ function prescription(item: WorkoutTemplateItem) {
   if (item.mode !== "Repetitions" || item.repetitionMin === null) return "Não informado"
   return item.repetitionMax !== null && item.repetitionMax !== item.repetitionMin ? `${item.repetitionMin} a ${item.repetitionMax} rep.` : `${item.repetitionMin} rep.`
 }
-export function WorkoutPrescription({ divisions }: { divisions: WorkoutDivision<WorkoutTemplateItem | WorkoutItem>[] }) {
+export function WorkoutPrescription({ divisions, ownStudent = false }: { divisions: WorkoutDivision<WorkoutTemplateItem | WorkoutItem>[]; ownStudent?: boolean }) {
   const [exerciseId, setExerciseId] = useState<string | null>(null)
   return <div className="space-y-4">
-    {divisions.length === 0 && <p className="border-y border-border py-8 text-center text-sm text-on-surface-variant">Nenhuma divisão cadastrada neste rascunho.</p>}
+    {divisions.length === 0 && <p className="border-y border-border py-8 text-center text-sm text-on-surface-variant">{ownStudent ? "Nenhuma divisão disponível neste treino." : "Nenhuma divisão cadastrada neste rascunho."}</p>}
     {divisions.map((division) => <section key={division.id} className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface">
       <header className="border-b border-border bg-surface-container-low px-4 py-2.5"><h2 className="break-words text-sm font-semibold text-primary-container">{division.name}</h2>
         {division.notes && <p className="mt-1 whitespace-pre-line break-words text-xs text-on-surface-variant">{division.notes}</p>}
@@ -27,7 +27,7 @@ export function WorkoutPrescription({ divisions }: { divisions: WorkoutDivision<
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 flex-1 items-start gap-3"><span className="pt-1 font-mono text-xs text-primary-container">{String(index + 1).padStart(2, "0")}</span>
               <div className="min-w-0"><h3 className="break-words font-medium">{item.exercise.isAvailable ? item.exercise.name : "Exercício indisponível"}</h3>
-                {!item.exercise.isAvailable && <p className="mt-1 flex items-start gap-1.5 text-xs text-red-500"><TriangleAlert className="size-4 shrink-0" />A prescrição foi preservada. Resolva esta referência antes de publicar uma revisão.</p>}
+                {!item.exercise.isAvailable && <p className="mt-1 flex items-start gap-1.5 text-xs text-red-500"><TriangleAlert className="size-4 shrink-0" />{ownStudent ? "Este exercício não está disponível. Consulte seu professor antes de realizá-lo." : "A prescrição foi preservada. Resolva esta referência antes de publicar uma revisão."}</p>}
                 {item.notes && <p className="mt-1 whitespace-pre-line break-words text-xs text-on-surface-variant">{item.notes}</p>}
               </div>
             </div>
