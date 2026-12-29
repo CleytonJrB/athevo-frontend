@@ -35,6 +35,8 @@ export function getWorkoutRevision(id: string, revisionId: string, signal?: Abor
 export function listWorkoutTemplates(params: { search?: string; page: number; pageSize: number }, signal?: AbortSignal) { return read<WorkoutPage<WorkoutTemplateListItem>>("workout-templates", signal, params) }
 export function getWorkoutTemplate(id: string, signal?: AbortSignal) { return read<WorkoutTemplateDetail>(`workout-templates/${id}`, signal) }
 export function getWorkoutEdit(id: string, signal?: AbortSignal) { return read<WorkoutRevision>(`workouts/${id}/edit`, signal) }
+export function listMyWorkouts(page: number, signal?: AbortSignal) { return read<WorkoutPage<WorkoutListItem>>("me/workouts", signal, { page, pageSize: 10 }) }
+export function getMyWorkoutRevision(id: string, revisionId: string, signal?: AbortSignal) { return read<WorkoutRevision>(`me/workouts/${id}/revisions/${revisionId}`, signal) }
 export function getWorkoutResponsible(studentId: string, signal?: AbortSignal) {
   return read<{ responsibleInstructor: WorkoutPerson | null }>(`workouts/eligible-students/${studentId}/responsible-instructor`, signal)
 }
