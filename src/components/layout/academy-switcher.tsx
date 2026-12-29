@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSession } from "next-auth/react"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { confirmUnsavedContextChange } from "@/hooks/use-unsaved-changes"
 
 import {
@@ -30,6 +30,7 @@ const academiesQueryKey = ["academies"] as const
 
 export function AcademySwitcher() {
   const router = useRouter()
+  const pathname = usePathname()
   const queryClient = useQueryClient()
   const { data: session, status, update } = useSession()
   const [open, setOpen] = React.useState(false)
@@ -66,7 +67,7 @@ export function AcademySwitcher() {
 
     try {
       const updatedSession = await update({ tenantId: academy.id })
-      if (!updatedSession || updatedSession.error === "TenantSwitchError") {
+      if (!updatedSession || updatedSession.error || updatedSession.user?.tenantId !== academy.id) {
         throw new Error("Não foi possível trocar de academia")
       }
 
@@ -76,7 +77,8 @@ export function AcademySwitcher() {
         "Academia alterada",
         `${academy.name} agora é a academia ativa.`,
       )
-      router.refresh()
+      if (pathname === "/dashboard") router.refresh()
+      else router.replace("/dashboard")
     } catch (switchTenantError) {
       appToast.error(switchTenantError, {
         fallback: "Não foi possível trocar de academia.",
