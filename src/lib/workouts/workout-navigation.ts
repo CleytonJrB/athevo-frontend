@@ -24,6 +24,9 @@ export function workoutLibraryHref(state: WorkoutLibraryState) { return `/dashbo
 export function workoutDetailHref(id: string, state: WorkoutLibraryState, template = false) {
   return `/dashboard/workouts/${template ? "templates/" : ""}${id}${workoutSearch(state)}`
 }
+export function workoutEditorHref(state: WorkoutLibraryState, template = false, id?: string) {
+  return `/dashboard/workouts/${template ? "templates/" : ""}${id ? `${id}/edit` : "new"}${workoutSearch(state)}`
+}
 export function workoutPersonName(person: { firstName: string; lastName: string } | null) {
   return person ? `${person.firstName} ${person.lastName}`.trim() : "Sem professor responsável"
 }

@@ -1,6 +1,6 @@
 import axios, { isAxiosError } from "axios"
 import type { WorkoutDetail, WorkoutFilters, WorkoutListItem, WorkoutPage, WorkoutPerson, WorkoutPublishInput,
-  WorkoutRevision, WorkoutTemplateDetail, WorkoutTemplateListItem, WorkoutWriteResult } from "@/types/workout"
+  WorkoutRevision, WorkoutTemplateDetail, WorkoutTemplateListItem, WorkoutWriteResult, WorkoutDraftInput, WorkoutContentInput, WorkoutTemplateWriteResult } from "@/types/workout"
 
 interface Problem { code?: string; errors?: Record<string, string[]>; detail?: string; title?: string }
 export class WorkoutServiceError extends Error {
@@ -34,8 +34,33 @@ export function getWorkout(id: string, signal?: AbortSignal) { return read<Worko
 export function getWorkoutRevision(id: string, revisionId: string, signal?: AbortSignal) { return read<WorkoutRevision>(`workouts/${id}/revisions/${revisionId}`, signal) }
 export function listWorkoutTemplates(params: { search?: string; page: number; pageSize: number }, signal?: AbortSignal) { return read<WorkoutPage<WorkoutTemplateListItem>>("workout-templates", signal, params) }
 export function getWorkoutTemplate(id: string, signal?: AbortSignal) { return read<WorkoutTemplateDetail>(`workout-templates/${id}`, signal) }
-export function listWorkoutStudents(page: number, search: string, signal: AbortSignal) {
-  return read<WorkoutPage<{ student: WorkoutPerson; isActive: boolean }>>("workouts/eligible-students", signal, { page, pageSize: 10, search: search || undefined })
+export function getWorkoutEdit(id: string, signal?: AbortSignal) { return read<WorkoutRevision>(`workouts/${id}/edit`, signal) }
+export function getWorkoutResponsible(studentId: string, signal?: AbortSignal) {
+  return read<{ responsibleInstructor: WorkoutPerson | null }>(`workouts/eligible-students/${studentId}/responsible-instructor`, signal)
+}
+export async function saveWorkout(input: WorkoutDraftInput, target: { id: string; version: string } | { studentTenantUserId: string }) {
+  try {
+    const response = "id" in target
+      ? await axios.put<WorkoutWriteResult>(`/api/workouts/${target.id}/draft`, { ...input, version: target.version }, { timeout: 25_000 })
+      : await axios.post<WorkoutWriteResult>("/api/workouts", { ...input, studentTenantUserId: target.studentTenantUserId }, { timeout: 25_000 })
+    return response.data
+  } catch (error) { return failure(error, true) }
+}
+export async function saveWorkoutTemplate(input: WorkoutContentInput, target?: { id: string; version: string }) {
+  try {
+    const response = target
+      ? await axios.put<WorkoutTemplateWriteResult>(`/api/workout-templates/${target.id}`, { ...input, version: target.version }, { timeout: 25_000 })
+      : await axios.post<WorkoutTemplateWriteResult>("/api/workout-templates", input, { timeout: 25_000 })
+    return response.data
+  } catch (error) { return failure(error, true) }
+}
+export async function listWorkoutStudents(page: number, search: string, signal: AbortSignal) {
+  try { return await read<WorkoutPage<{ student: WorkoutPerson; isActive: boolean }>>("workouts/eligible-students", signal, { page, pageSize: 10, search: search || undefined }) }
+  catch (error) {
+    if (error instanceof WorkoutServiceError && error.status === 404)
+      throw new WorkoutServiceError("A consulta de alunos para treinos não está disponível na API. Confira se o backend está atualizado e reinicie a API.", error.status, error.code, error.fields)
+    throw error
+  }
 }
 export async function workoutTransition(id: string, action: "publish" | "archive" | "revisions", input: WorkoutPublishInput) {
   try { return (await axios.post<WorkoutWriteResult>(`/api/workouts/${id}/${action}`, input, { timeout: 25_000 })).data }

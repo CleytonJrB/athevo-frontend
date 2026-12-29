@@ -6,5 +6,7 @@ export const workoutKeys = {
   revision: (s: WorkoutScope, id: string, revision: string) => [...workoutKeys.all(s), "revision", id, revision] as const,
   templates: (s: WorkoutScope, filters: object) => [...workoutKeys.all(s), "templates", filters] as const,
   template: (s: WorkoutScope, id: string) => [...workoutKeys.all(s), "template", id] as const,
+  edit: (s: WorkoutScope, id: string) => [...workoutKeys.all(s), "edit", id] as const,
+  responsible: (s: WorkoutScope, id: string) => [...workoutKeys.all(s), "responsible", id] as const,
   students: (s: WorkoutScope) => [...workoutKeys.all(s), "eligible-students"] as const,
 }

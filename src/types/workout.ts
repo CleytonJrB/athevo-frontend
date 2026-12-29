@@ -9,6 +9,7 @@ export interface WorkoutListItem {
   id: string; revisionId: string; name: string; editorialStatus: WorkoutStatus; validity: WorkoutValidity | null
   student: WorkoutPerson; responsibleInstructor: WorkoutPerson | null; revisionNumber: number
   startsOn: string | null; endsOn: string | null; capabilities: WorkoutCapabilities
+  objective: string | null; divisionCount: number
 }
 export interface WorkoutRevisionHeader {
   id: string; number: number; name: string; editorialStatus: WorkoutStatus; validity: WorkoutValidity | null
@@ -52,3 +53,16 @@ export interface WorkoutWriteResult {
 export interface WorkoutPublishInput {
   version: string; replacementWorkoutId?: string; replacementRevisionId?: string; replacementVersion?: string
 }
+export interface WorkoutPrescriptionInput {
+  id?: string; exerciseId: string; mode: "Repetitions" | "Time" | null; sets: number | null
+  repetitionMin: number | null; repetitionMax: number | null; durationSeconds: number | null
+  restSeconds: number | null; notes: string | null
+}
+export interface WorkoutContentInput<T = WorkoutPrescriptionInput> {
+  name: string; objective: string | null; weeklySessions: number | null; notes: string | null
+  divisions: { id?: string; name: string; notes: string | null; items: T[] }[]
+}
+export interface WorkoutDraftInput extends WorkoutContentInput<WorkoutPrescriptionInput & { loadValue: number | null; loadUnit: string | null }> {
+  endsOn: string | null
+}
+export interface WorkoutTemplateWriteResult { id: string; version: string; capabilities: WorkoutTemplateCapabilities }
