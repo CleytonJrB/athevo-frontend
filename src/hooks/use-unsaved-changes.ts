@@ -3,6 +3,11 @@
 import { useEffect, useRef } from "react"
 
 const message = "Você possui alterações não salvas. Sair e descartar essas alterações?"
+const contextChangeEvent = "app:before-context-change"
+
+export function confirmUnsavedContextChange() {
+  return window.dispatchEvent(new Event(contextChangeEvent, { cancelable: true }))
+}
 
 export function useUnsavedChanges(active: boolean) {
   const allowed = useRef(false)
@@ -24,6 +29,9 @@ export function useUnsavedChanges(active: boolean) {
     const beforeUnload = (event: BeforeUnloadEvent) => {
       if (!allowed.current) { event.preventDefault(); event.returnValue = "" }
     }
+    const beforeContextChange = (event: Event) => {
+      if (!event.defaultPrevented && !allowed.current && !window.confirm(message)) event.preventDefault()
+    }
     const click = (event: MouseEvent) => {
       const anchor = (event.target as Element)?.closest?.("a[href]")
       if (!(anchor instanceof HTMLAnchorElement) || anchor.target === "_blank" || anchor.hasAttribute("download")
@@ -40,10 +48,12 @@ export function useUnsavedChanges(active: boolean) {
       else { allowed.current = true; window.history.back() }
     }
     window.addEventListener("beforeunload", beforeUnload)
+    window.addEventListener(contextChangeEvent, beforeContextChange)
     document.addEventListener("click", click, true)
     window.addEventListener("popstate", pop, true)
     return () => {
       window.removeEventListener("beforeunload", beforeUnload)
+      window.removeEventListener(contextChangeEvent, beforeContextChange)
       document.removeEventListener("click", click, true)
       window.removeEventListener("popstate", pop, true)
     }

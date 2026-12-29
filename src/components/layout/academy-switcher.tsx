@@ -4,6 +4,7 @@ import * as React from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
+import { confirmUnsavedContextChange } from "@/hooks/use-unsaved-changes"
 
 import {
   DropdownMenu,
@@ -59,6 +60,7 @@ export function AcademySwitcher() {
 
   async function switchAcademy(academy: AcademyListItem) {
     if (academy.id === activeAcademy?.id || switchingId) return
+    if (!confirmUnsavedContextChange()) return
 
     setSwitchingId(academy.id)
 
