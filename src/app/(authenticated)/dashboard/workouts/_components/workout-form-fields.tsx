@@ -14,8 +14,8 @@ export function WorkoutFormField({ id, path, label, value, onChange, errors, dis
   labelHidden?: boolean; placeholder?: string
 }) {
   const error = errors[path]
-  return <Field data-invalid={Boolean(error)} className="min-w-0 gap-1.5">
-    <FieldLabel htmlFor={id} className={labelHidden ? "sr-only" : "text-[11px] font-normal text-on-surface-variant"}>{label}</FieldLabel>
+  return <Field data-invalid={Boolean(error)} className="relative min-w-0 gap-1.5">
+    <FieldLabel htmlFor={id} className={labelHidden ? "sr-only top-0 left-0 max-w-full" : "min-w-0 max-w-full flex-wrap break-words text-[11px] font-normal text-on-surface-variant"}>{label}</FieldLabel>
     {multiline ? <textarea id={id} value={value} rows={1} placeholder={placeholder} maxLength={maxLength} disabled={disabled} onChange={(e) => onChange(e.target.value)}
       aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} data-error-path={path}
       className="min-h-8 w-full resize-y rounded-md border border-border bg-surface-container px-3 py-1.5 text-xs text-on-surface outline-none placeholder:text-on-surface-variant focus-visible:border-primary-container focus-visible:ring-2 focus-visible:ring-primary-container/20 disabled:opacity-50 aria-invalid:border-red-500" />
