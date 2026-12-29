@@ -28,7 +28,7 @@ export function WorkoutFilters({ state, onChange, scope, busy, total }: {
           <Input id="workout-search" type="search" maxLength={200} value={templates ? state.templateSearch : state.search}
             placeholder={templates ? "Nome do Template..." : "Nome da ficha ou aluno..."}
             onChange={(e) => onChange(templates ? { templateSearch: e.target.value, templatePage: 1 } : { search: e.target.value, page: 1 })}
-            className="h-10 border-outline-variant bg-surface-container pl-9 text-on-surface placeholder:text-on-surface-variant" />
+            className="h-10 border-border bg-surface-container pl-9 text-on-surface placeholder:text-on-surface-variant" />
         </div>
       </label>
       {!templates && <>
@@ -37,6 +37,7 @@ export function WorkoutFilters({ state, onChange, scope, busy, total }: {
         </div>
         {managers && <div className="flex min-w-0 flex-col gap-1.5"><label htmlFor="workout-instructor-filter" className="block text-xs text-on-surface-variant">Professor responsável</label>
           <AsyncPaginatedSelect id="workout-instructor-filter" value={state.responsibleInstructorTenantUserId}
+            triggerClassName="border-border" popupClassName="border-border"
             onChange={(value) => onChange({ responsibleInstructorTenantUserId: value, page: 1 })}
             queryKey={[...workoutKeys.all(scope), "instructor-filter"]} emptyOptionLabel="Todos os professores" placeholder="Todos os professores"
             selectedValueFallback="Professor selecionado" emptyResultsLabel="Nenhum professor encontrado." listAriaLabel="Professores"
@@ -46,20 +47,20 @@ export function WorkoutFilters({ state, onChange, scope, busy, total }: {
         </div>}
         <label className="flex min-w-0 flex-col gap-1.5 text-xs text-on-surface-variant" htmlFor="workout-status"><span>Situação</span>
           <Select items={statusOptions} value={state.editorialStatus} onValueChange={(value) => onChange({ editorialStatus: (value ?? "") as WorkoutLibraryState["editorialStatus"], page: 1 })}>
-            <SelectTrigger id="workout-status"><SelectValue data-slot="select-value" /></SelectTrigger>
-            <SelectContent>{statusOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+            <SelectTrigger id="workout-status" className="border-border"><SelectValue data-slot="select-value" /></SelectTrigger>
+            <SelectContent className="border-border">{statusOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
           </Select>
         </label>
         <label className="flex min-w-0 flex-col gap-1.5 text-xs text-on-surface-variant" htmlFor="workout-validity"><span>Vigência</span>
           <Select items={validityOptions} value={state.validity} onValueChange={(value) => onChange({ validity: (value ?? "") as WorkoutLibraryState["validity"], page: 1 })}>
-            <SelectTrigger id="workout-validity"><SelectValue data-slot="select-value" /></SelectTrigger>
-            <SelectContent>{validityOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+            <SelectTrigger id="workout-validity" className="border-border"><SelectValue data-slot="select-value" /></SelectTrigger>
+            <SelectContent className="border-border">{validityOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
           </Select>
         </label>
       </>}
     </div>
     <div className="mt-3 flex min-h-8 flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-on-surface-variant">
-      <p role="status">{busy ? "Atualizando consulta..." : total === null ? "Contagem indisponível" : `${total} ${templates ? "Templates" : "fichas"} encontrados`}</p>
+      <p role="status">{busy ? "Atualizando consulta..." : total === null ? "Contagem indisponível" : templates ? `${total} ${total === 1 ? "Template encontrado" : "Templates encontrados"}` : `${total} ${total === 1 ? "ficha encontrada" : "fichas encontradas"}`}</p>
       {filtered && <Button type="button" variant="ghost" size="sm" onClick={() => onChange(templates ? { templateSearch: "", templatePage: 1 }
         : { search: "", page: 1, studentTenantUserId: "", responsibleInstructorTenantUserId: "", editorialStatus: "", validity: "" })}><X />Limpar filtros</Button>}
     </div>

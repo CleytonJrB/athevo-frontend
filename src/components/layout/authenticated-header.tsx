@@ -28,12 +28,13 @@ export type AuthBreadcrumbItem = {
 }
 
 function getRouteBreadcrumbs(pathname: string): AuthBreadcrumbItem[] {
-  if (/^\/dashboard\/workouts\/(templates\/)?[0-9a-f-]{36}\/?$/i.test(pathname)) {
+  if (/^\/dashboard\/workouts\/(templates\/)?(new|[0-9a-f-]{36}(\/edit)?)\/?$/i.test(pathname)) {
     return [
       { label: "Athevo", href: "/dashboard" },
       { label: "Treinos", href: "/dashboard/workouts" },
       ...(pathname.includes("/templates/") ? [{ label: "Templates", href: "/dashboard/workouts?view=templates" }] : []),
-      { label: pathname.includes("/templates/") ? "Detalhes do Template" : "Detalhes da ficha" },
+      { label: pathname.endsWith("/new") ? pathname.includes("/templates/") ? "Novo Template" : "Novo treino"
+        : pathname.endsWith("/edit") ? pathname.includes("/templates/") ? "Editar Template" : "Editar treino" : pathname.includes("/templates/") ? "Detalhes do Template" : "Detalhes da ficha" },
     ]
   }
   if (/^\/dashboard\/exercises\/[^/]+\/edit\/?$/.test(pathname)) {
@@ -111,9 +112,12 @@ function WorkoutBreadcrumbs({ pathname }: { pathname: string }) {
   ]
   if (pathname === "/dashboard/workouts") {
     if (state.view === "templates") items.push({ label: "Templates" })
-  } else if (pathname.includes("/templates/")) {
-    items.push({ label: "Templates", href: workoutLibraryHref({ ...state, view: "templates" }) }, { label: "Detalhes do Template" })
-  } else items.push({ label: "Detalhes da ficha" })
+  } else {
+    const template = pathname.includes("/templates/")
+    if (template) items.push({ label: "Templates", href: workoutLibraryHref({ ...state, view: "templates" }) })
+    items.push({ label: pathname.endsWith("/new") ? template ? "Novo Template" : "Novo treino"
+      : pathname.endsWith("/edit") ? template ? "Editar Template" : "Editar treino" : template ? "Detalhes do Template" : "Detalhes da ficha" })
+  }
   return <BreadcrumbTrail items={items} />
 }
 
@@ -148,7 +152,7 @@ export function AuthenticatedHeader({
           aria-label="Alternar menu lateral"
           className="-ml-2 shrink-0 text-on-surface-variant hover:bg-surface-container-high hover:text-primary-container"
         />
-        {!breadcrumbs && (pathname === "/dashboard/workouts" || /^\/dashboard\/workouts\/(templates\/)?[0-9a-f-]{36}\/?$/i.test(pathname))
+        {!breadcrumbs && (pathname === "/dashboard/workouts" || /^\/dashboard\/workouts\/(templates\/)?(new|[0-9a-f-]{36}(\/edit)?)\/?$/i.test(pathname))
           ? <Suspense fallback={<BreadcrumbTrail items={items} />}><WorkoutBreadcrumbs pathname={pathname} /></Suspense>
           : <BreadcrumbTrail items={items} />}
       </div>

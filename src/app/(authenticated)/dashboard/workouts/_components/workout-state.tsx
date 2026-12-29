@@ -75,7 +75,7 @@ export function WorkoutGate({ children }: { children: ReactNode }) {
 export function WorkoutStatusBadge({ status, validity }: { status: WorkoutStatus; validity: WorkoutValidity | null }) {
   const label = status === "Draft" ? "Rascunho" : status === "Published" ? "Publicado" : "Arquivado"
   return <span className="inline-flex flex-wrap items-center gap-1.5 text-xs">
-    <span className={`rounded border px-2 py-0.5 ${status === "Draft" ? "border-primary-container/30 bg-primary-container/10 text-primary-container" : status === "Published" ? "border-success-green/30 bg-success-green/10 text-success-green" : "border-border bg-surface-container text-on-surface-variant"}`}>{label}</span>
-    {validity === "Expired" && <span className="rounded border border-error/30 px-1.5 py-0.5 text-error">Expirado</span>}
+    <span className={`rounded border px-2 py-0.5 ${status === "Draft" ? "border-primary-container/30 bg-primary-container/10 text-primary-container" : status === "Published" ? "border-success/30 bg-success/10 text-success" : "border-border bg-surface-container text-on-surface-variant"}`}>{label}</span>
+    {validity === "Expired" && <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-amber-500">Expirado</span>}
   </span>
 }

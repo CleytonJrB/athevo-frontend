@@ -234,6 +234,8 @@ export function getDashboardNavigation(role?: string | null) {
 }
 
 const dashboardChildRouteLabels: Readonly<Record<string, string>> = {
+  "/dashboard/workouts/new": "Novo treino",
+  "/dashboard/workouts/templates/new": "Novo Template",
   "/dashboard/exercises/new": "Novo exercício",
   "/dashboard/students/new": "Cadastrar Novo Aluno",
   "/dashboard/trainers/new": "Cadastrar Novo Professor",
