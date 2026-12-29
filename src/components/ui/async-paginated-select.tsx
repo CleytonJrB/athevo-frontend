@@ -4,6 +4,7 @@ import { Popover } from "@base-ui/react/popover"
 import { useInfiniteQuery, type QueryKey } from "@tanstack/react-query"
 import { Check, ChevronDown, Loader2, Search } from "lucide-react"
 import { useEffect, useState, type UIEvent } from "react"
+import { cn } from "@/lib/utils"
 
 export interface AsyncSelectOption {
   value: string
@@ -16,6 +17,9 @@ export interface AsyncSelectPage {
 }
 
 interface AsyncPaginatedSelectProps {
+  triggerClassName?: string
+  popupClassName?: string
+  size?: "default" | "sm"
   emptyOptionLabel: string
   emptyResultsLabel: string
   enabled?: boolean
@@ -37,6 +41,9 @@ interface AsyncPaginatedSelectProps {
 }
 
 export function AsyncPaginatedSelect({
+  triggerClassName,
+  popupClassName,
+  size = "default",
   emptyOptionLabel,
   emptyResultsLabel,
   enabled = true,
@@ -106,14 +113,14 @@ export function AsyncPaginatedSelect({
         aria-invalid={invalid}
         aria-haspopup="listbox"
         onBlur={onBlur}
-        className="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-outline-variant bg-surface-container px-3 text-left text-sm text-on-surface outline-none focus-visible:border-primary-container focus-visible:ring-2 focus-visible:ring-primary-container/20 aria-invalid:border-destructive"
+        className={cn("flex w-full items-center justify-between rounded-md border border-outline-variant bg-surface-container text-left text-on-surface outline-none focus-visible:border-primary-container focus-visible:ring-2 focus-visible:ring-primary-container/20 aria-invalid:border-destructive", size === "sm" ? "h-8 gap-1 px-2 text-xs" : "h-10 gap-2 px-3 text-sm", triggerClassName)}
       >
         <span className="truncate">{value ? selectedLabel : placeholder ?? emptyOptionLabel}</span>
         <ChevronDown className="size-4 shrink-0 text-on-surface-variant" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner sideOffset={4} align="start" className="z-50">
-          <Popover.Popup className="w-(--anchor-width) min-w-56 rounded-md border border-outline-variant bg-surface-container p-2 text-on-surface shadow-lg outline-none">
+          <Popover.Popup className={cn("w-(--anchor-width) min-w-56 rounded-md border border-outline-variant bg-surface-container p-2 text-on-surface shadow-lg outline-none", popupClassName)}>
             <div className="relative mb-2">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant" />
               <input
@@ -144,7 +151,7 @@ export function AsyncPaginatedSelect({
                 </button>
               ))}
               {options.isFetching && <p role="status" className="flex items-center gap-2 px-2 py-2 text-xs text-on-surface-variant"><Loader2 className="size-3 animate-spin" />{loadingLabel}</p>}
-              {options.isError && <p role="alert" className="px-2 py-2 text-xs text-error">{options.error.message}</p>}
+              {options.isError && <p role="alert" className="px-2 py-2 text-xs text-destructive">{options.error.message}</p>}
               {options.isSuccess && items.length === 0 && <p role="status" className="px-2 py-2 text-xs text-on-surface-variant">{emptyResultsLabel}</p>}
             </div>
           </Popover.Popup>

@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
 type PaginationEntry = number | "ellipsis-start" | "ellipsis-end"
 
 export interface DataPaginationProps {
+  compact?: boolean
   page: number
   pageSize: number
   total: number
@@ -38,6 +39,7 @@ function getVisiblePages(currentPage: number, pageCount: number): PaginationEntr
 }
 
 export function DataPagination({
+  compact = false,
   page,
   pageSize,
   total,
@@ -75,32 +77,36 @@ export function DataPagination({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 border-t border-border bg-surface px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between",
+        "flex min-w-0 flex-col gap-4 border-t border-border bg-surface px-4 py-4 sm:px-6",
+        !compact && "lg:flex-row lg:items-center lg:justify-between",
+        compact && "flex-row flex-wrap items-center justify-between gap-2 py-3",
         className,
       )}
     >
-      <p className="text-xs font-medium text-on-surface-variant" aria-live="polite">
-        {total === 0
+      <p className="min-w-0 break-words text-xs font-medium text-on-surface-variant" aria-live="polite">
+        {compact ? `${total} ${itemLabel}` : total === 0
           ? emptyMessage
           : `Mostrando ${firstItem} a ${lastItem} de ${total} ${itemLabel}`}
       </p>
 
-      <Pagination className="mx-0 w-auto justify-start lg:justify-end">
+      <Pagination className={cn("mx-0 min-w-0 justify-start", compact ? "ml-auto w-auto" : "w-auto lg:justify-end")}>
         <PaginationContent>
           <PaginationItem>
             <PaginationPrevious
               href={pageAnchor}
+              size={compact ? "icon" : "default"}
               aria-disabled={isFirstPage}
               tabIndex={isFirstPage ? -1 : undefined}
               onClick={(event) => handlePageChange(event, currentPage - 1)}
               className={cn(
                 "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
+                compact && "size-7 rounded border border-border p-0 sm:pl-0 [&>span]:hidden",
                 isFirstPage && "pointer-events-none opacity-50",
               )}
             />
           </PaginationItem>
 
-          {getVisiblePages(currentPage, pageCount).map((entry) =>
+          {compact ? <PaginationItem className="min-w-0 px-1 text-center text-[11px] text-on-surface-variant" aria-label={`Página ${currentPage} de ${pageCount}`} aria-live="polite">{currentPage} / {pageCount}</PaginationItem> : getVisiblePages(currentPage, pageCount).map((entry) =>
             typeof entry === "number" ? (
               <PaginationItem key={entry}>
                 <PaginationLink
@@ -127,11 +133,13 @@ export function DataPagination({
           <PaginationItem>
             <PaginationNext
               href={pageAnchor}
+              size={compact ? "icon" : "default"}
               aria-disabled={isLastPage}
               tabIndex={isLastPage ? -1 : undefined}
               onClick={(event) => handlePageChange(event, currentPage + 1)}
               className={cn(
                 "text-on-surface-variant hover:bg-surface-container hover:text-on-surface",
+                compact && "size-7 rounded border border-border p-0 sm:pr-0 [&>span]:hidden",
                 isLastPage && "pointer-events-none opacity-50",
               )}
             />
